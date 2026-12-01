@@ -13,7 +13,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <link rel="stylesheet" href="styles-v82.css?v=133" />
+  <link rel="stylesheet" href="styles-v82.css?v=134" />
   <style>
     /* Inline so a cached old styles.css can't hide the background */
     html, body {
@@ -77,7 +77,7 @@
   </style>
 </head>
 <body>
-  <div id="app-version-badge" class="app-version-badge" aria-label="App version">v133</div>
+  <div id="app-version-badge" class="app-version-badge" aria-label="App version">v134</div>
   <button type="button" id="btn-global-refresh" class="btn-global-refresh" aria-label="Refresh app">
     Refresh
   </button>
@@ -368,7 +368,7 @@
           <p class="week-upload-ready" id="week-upload-ready" hidden>Ready</p>
         </div>
 
-        <p class="setup-note" id="app-version-note">App v133 · Arabic weeks</p>
+        <p class="setup-note" id="app-version-note">App v134 · Arabic Quiz Easy/Medium</p>
       </form>
 
       <nav class="home-nav">
@@ -572,7 +572,8 @@
           <span class="ss-week-sub">Highlighted only · food, fruits, vegetables, healthy</span>
           <div class="ar-week-actions">
             <button type="button" class="btn primary" data-ar-week="2" data-ar-mode="learn">Learn</button>
-            <button type="button" class="btn secondary" data-ar-week="2" data-ar-mode="quiz">Quiz</button>
+            <button type="button" class="btn secondary" data-ar-week="2" data-ar-mode="quiz" data-ar-diff="easy">Quiz Easy</button>
+            <button type="button" class="btn secondary" data-ar-week="2" data-ar-mode="quiz" data-ar-diff="medium">Quiz Medium</button>
           </div>
         </article>
         <article class="ss-week-card ar-week-card">
@@ -581,7 +582,8 @@
           <span class="ss-week-sub">Highlighted only · strengthens, must, muscles, I am</span>
           <div class="ar-week-actions">
             <button type="button" class="btn primary" data-ar-week="3" data-ar-mode="learn">Learn</button>
-            <button type="button" class="btn secondary" data-ar-week="3" data-ar-mode="quiz">Quiz</button>
+            <button type="button" class="btn secondary" data-ar-week="3" data-ar-mode="quiz" data-ar-diff="easy">Quiz Easy</button>
+            <button type="button" class="btn secondary" data-ar-week="3" data-ar-mode="quiz" data-ar-diff="medium">Quiz Medium</button>
           </div>
         </article>
       </div>
@@ -638,6 +640,7 @@
 
         <!-- Write quiz: English prompt · write Arabic · POW reveals answer -->
         <form id="ar-write-form" class="ar-write-form" hidden autocomplete="off">
+          <p id="ar-model-word" class="ar-model-word" dir="rtl" lang="ar" hidden></p>
           <label class="sr-only" for="ar-write-input">Write the Arabic word</label>
           <textarea
             id="ar-write-input"
@@ -991,6 +994,6 @@
   </div>
 
   <div id="fx" class="fx" aria-hidden="true"></div>
-  <script src="app-v120.js?v=133"></script>
+  <script src="app-v120.js?v=134"></script>
 </body>
 </html>

@@ -3398,6 +3398,7 @@
 
   let arSession = null;
   let arLastMode = "letters";
+  let arLastDiff = "easy";
   let arWeekId = 2;
 
   function getArWeek(weekId = arWeekId) {
@@ -3523,11 +3524,13 @@
     renderArQuestion();
   }
 
-  function startArWeek(weekId, mode) {
+  function startArWeek(weekId, mode, diff = "easy") {
     arWeekId = Number(weekId) || 2;
     const week = getArWeek(arWeekId);
     const practiceMode = mode === "quiz" ? "week-quiz" : "week-learn";
+    const quizDiff = diff === "medium" ? "medium" : "easy";
     arLastMode = practiceMode;
+    arLastDiff = quizDiff;
     const questions =
       practiceMode === "week-quiz"
         ? buildArWeekQuizQuestions(arWeekId)
@@ -3536,6 +3539,7 @@
       mode: practiceMode,
       weekId: arWeekId,
       weekTitle: `Week ${week.week} · ${week.title}`,
+      quizDiff: practiceMode === "week-quiz" ? quizDiff : null,
       questions,
       index: 0,
       correct: 0,
@@ -3584,7 +3588,9 @@
         arSession.mode === "week-learn"
           ? `${arSession.weekTitle || "Week"} · Learn`
           : arSession.mode === "week-quiz"
-            ? `${arSession.weekTitle || "Week"} · Quiz`
+            ? `${arSession.weekTitle || "Week"} · Quiz ${
+                arSession.quizDiff === "medium" ? "Medium" : "Easy"
+              }`
             : arSession.mode === "flash"
               ? "Flashcards"
               : arSession.mode === "words"
@@ -3663,19 +3669,35 @@
     }
 
     if (arSession.mode === "words" || arSession.mode === "week-quiz") {
+      const easyShowAr =
+        arSession.mode === "week-quiz" && arSession.quizDiff !== "medium";
       if (prompt) {
         prompt.hidden = false;
         prompt.className = "eng-prompt eng-prompt-word ar-prompt";
         prompt.innerHTML = q.promptHtml || "";
       }
-      if (hint) hint.textContent = "Write the Arabic word, then POW!";
+      if (hint) {
+        hint.textContent = easyShowAr
+          ? "Easy · copy the Arabic word, then POW!"
+          : "Write the Arabic word from memory, then POW!";
+      }
       if (hearBtn) hearBtn.hidden = true;
       if (choices) choices.hidden = true;
       const writeForm = $("ar-write-form");
       const writeInput = $("ar-write-input");
       const reveal = $("ar-reveal");
+      const model = $("ar-model-word");
       if (writeForm) writeForm.hidden = false;
       if (reveal) reveal.hidden = true;
+      if (model) {
+        if (easyShowAr) {
+          model.hidden = false;
+          model.textContent = q.ar || q.answer || "";
+        } else {
+          model.hidden = true;
+          model.textContent = "";
+        }
+      }
       if (writeInput) {
         writeInput.disabled = false;
         writeInput.value = "";
@@ -8864,7 +8886,11 @@
   document.querySelectorAll("[data-ar-week]").forEach((btn) => {
     btn.addEventListener("click", () => {
       pokeAudio();
-      startArWeek(btn.getAttribute("data-ar-week"), btn.getAttribute("data-ar-mode") || "learn");
+      startArWeek(
+        btn.getAttribute("data-ar-week"),
+        btn.getAttribute("data-ar-mode") || "learn",
+        btn.getAttribute("data-ar-diff") || "easy"
+      );
     });
   });
   $("btn-ar-letters")?.addEventListener("click", () => {
@@ -8912,7 +8938,11 @@
   $("btn-ar-again")?.addEventListener("click", () => {
     pokeAudio();
     if (arLastMode === "week-learn" || arLastMode === "week-quiz") {
-      startArWeek(arWeekId, arLastMode === "week-quiz" ? "quiz" : "learn");
+      startArWeek(
+        arWeekId,
+        arLastMode === "week-quiz" ? "quiz" : "learn",
+        arLastDiff || "easy"
+      );
       return;
     }
     startArPractice(arLastMode || "letters");

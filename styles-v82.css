@@ -2624,6 +2624,24 @@ body.ld-answer-mode #answer.ld-quot-input {
   justify-items: center;
 }
 
+.ar-model-word {
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  font-family: "Segoe UI", "Noto Naskh Arabic", "Arabic Typesetting", Tahoma, sans-serif;
+  font-size: clamp(2rem, 10vw, 3rem);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ink);
+  background: #fff3c4;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.ar-model-word[hidden] {
+  display: none !important;
+}
+
 .ar-write-form[hidden],
 .ar-flash-card[hidden],
 .ar-reveal[hidden] {
