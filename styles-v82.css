@@ -2568,6 +2568,55 @@ body.ld-answer-mode #answer.ld-quot-input {
   background: #e8fff2;
 }
 
+.ar-week-card {
+  cursor: default;
+}
+
+.ar-week-card:active {
+  transform: none;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.ar-week-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.ar-week-actions .btn {
+  flex: 1 1 7rem;
+}
+
+.ar-extra-practice {
+  margin: 0.85rem 0 1rem;
+  padding: 0.65rem 0.85rem;
+  border: 2px dashed var(--ink);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.ar-extra-practice summary {
+  cursor: pointer;
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+}
+
+.ar-flash-card.ar-learn-en-first .ar-flash-en {
+  order: 1;
+  text-transform: none;
+  font-size: clamp(1.8rem, 8vw, 2.6rem);
+}
+
+.ar-flash-card.ar-learn-en-first .ar-flash-ar {
+  order: 2;
+}
+
+.ar-flash-ar[hidden],
+.ar-flash-en[hidden] {
+  display: none !important;
+}
+
 .ar-write-form {
   display: grid;
   gap: 0.75rem;

@@ -13,7 +13,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <link rel="stylesheet" href="styles-v82.css?v=132" />
+  <link rel="stylesheet" href="styles-v82.css?v=133" />
   <style>
     /* Inline so a cached old styles.css can't hide the background */
     html, body {
@@ -77,7 +77,7 @@
   </style>
 </head>
 <body>
-  <div id="app-version-badge" class="app-version-badge" aria-label="App version">v132</div>
+  <div id="app-version-badge" class="app-version-badge" aria-label="App version">v133</div>
   <button type="button" id="btn-global-refresh" class="btn-global-refresh" aria-label="Refresh app">
     Refresh
   </button>
@@ -162,7 +162,7 @@
           </button>
         </div>
         <div id="subject-arabic" class="subject-panel" hidden>
-          <p class="setup-note">Grade 3 · Arabic letters &amp; easy words.</p>
+          <p class="setup-note">Grade 3 · Weekly Arabic · Learn then write from English.</p>
           <button type="submit" class="btn primary big" id="btn-go-arabic">Open Arabic</button>
         </div>
 
@@ -368,7 +368,7 @@
           <p class="week-upload-ready" id="week-upload-ready" hidden>Ready</p>
         </div>
 
-        <p class="setup-note" id="app-version-note">App v132 · Division skill</p>
+        <p class="setup-note" id="app-version-note">App v133 · Arabic weeks</p>
       </form>
 
       <nav class="home-nav">
@@ -551,37 +551,61 @@
       </div>
     </section>
 
-    <!-- ARABIC · GRADE 3 -->
+    <!-- ARABIC · GRADE 3 · WEEKLY -->
     <section id="screen-arabic" class="screen">
       <header class="hero-brand compact">
         <p class="eyebrow">العربية</p>
         <h1 class="ss-title">Arabic</h1>
-        <p class="tagline">Grade 3 · letters &amp; easy words</p>
+        <p class="tagline">Pick a week · Learn the words · then write Arabic from English</p>
       </header>
 
       <div class="ss-roblox-bank">
         <span class="ss-roblox-label">Roblox points bank</span>
         <strong><span data-roblox-points>0</span> pts</strong>
-        <span class="ss-roblox-hint">Finish a 10-round at 90%+ first-try → earn 5 pts</span>
+        <span class="ss-roblox-hint">Finish a week quiz at 90%+ first-try → earn 5 pts</span>
       </div>
 
-      <div class="eng-practice-cards">
-        <button type="button" class="eng-card" id="btn-ar-letters">
-          <span class="eng-card-emoji" aria-hidden="true">ا</span>
-          <span class="eng-card-title">Letters</span>
-          <span class="eng-card-sub">Match Arabic letters · Alif, Ba, Ta…</span>
-        </button>
-        <button type="button" class="eng-card" id="btn-ar-flash">
-          <span class="eng-card-emoji" aria-hidden="true">🃏</span>
-          <span class="eng-card-title">Flashcards</span>
-          <span class="eng-card-sub">See Arabic · tap to show English</span>
-        </button>
-        <button type="button" class="eng-card" id="btn-ar-words">
-          <span class="eng-card-emoji" aria-hidden="true">✍️</span>
-          <span class="eng-card-title">Write Words</span>
-          <span class="eng-card-sub">See English · write Arabic · POW to check</span>
-        </button>
+      <div class="ss-week-cards ar-week-cards" id="ar-week-grid">
+        <article class="ss-week-card ar-week-card">
+          <span class="ss-week-num">Week 2 · طعامي المفضل</span>
+          <span class="ss-week-title">My Favorite Food</span>
+          <span class="ss-week-sub">Highlighted only · food, fruits, vegetables, healthy</span>
+          <div class="ar-week-actions">
+            <button type="button" class="btn primary" data-ar-week="2" data-ar-mode="learn">Learn</button>
+            <button type="button" class="btn secondary" data-ar-week="2" data-ar-mode="quiz">Quiz</button>
+          </div>
+        </article>
+        <article class="ss-week-card ar-week-card">
+          <span class="ss-week-num">Week 3 · طعامي الصحي</span>
+          <span class="ss-week-title">My Healthy Food</span>
+          <span class="ss-week-sub">Highlighted only · strengthens, must, muscles, I am</span>
+          <div class="ar-week-actions">
+            <button type="button" class="btn primary" data-ar-week="3" data-ar-mode="learn">Learn</button>
+            <button type="button" class="btn secondary" data-ar-week="3" data-ar-mode="quiz">Quiz</button>
+          </div>
+        </article>
       </div>
+
+      <details class="ar-extra-practice">
+        <summary>Extra practice · letters &amp; old word bank</summary>
+        <div class="eng-practice-cards">
+          <button type="button" class="eng-card" id="btn-ar-letters">
+            <span class="eng-card-emoji" aria-hidden="true">ا</span>
+            <span class="eng-card-title">Letters</span>
+            <span class="eng-card-sub">Match Arabic letters · Alif, Ba, Ta…</span>
+          </button>
+          <button type="button" class="eng-card" id="btn-ar-flash">
+            <span class="eng-card-emoji" aria-hidden="true">🃏</span>
+            <span class="eng-card-title">Flashcards</span>
+            <span class="eng-card-sub">See Arabic · tap to show English</span>
+          </button>
+          <button type="button" class="eng-card" id="btn-ar-words">
+            <span class="eng-card-emoji" aria-hidden="true">✍️</span>
+            <span class="eng-card-title">Write Words</span>
+            <span class="eng-card-sub">See English · write Arabic · POW to check</span>
+          </button>
+        </div>
+      </details>
 
       <button type="button" class="btn secondary" data-go="home">Back</button>
     </section>
@@ -967,6 +991,6 @@
   </div>
 
   <div id="fx" class="fx" aria-hidden="true"></div>
-  <script src="app-v119.js?v=132"></script>
+  <script src="app-v120.js?v=133"></script>
 </body>
 </html>

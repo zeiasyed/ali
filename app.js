@@ -3370,8 +3370,39 @@
     { ar: "حليب", en: "milk", emoji: "🥛" },
   ];
 
+  /** Highlighted vocabulary from weekly homework sheets only */
+  const AR_WEEK_CATALOG = {
+    2: {
+      week: 2,
+      unitAr: "طعامي المفضل",
+      title: "My Favorite Food",
+      words: [
+        { ar: "طعام", en: "food", emoji: "🍽️" },
+        { ar: "فواكه", en: "fruits", emoji: "🍎" },
+        { ar: "خُضار", en: "vegetables", emoji: "🥕" },
+        { ar: "صحي", en: "healthy", emoji: "💪" },
+      ],
+    },
+    3: {
+      week: 3,
+      unitAr: "طعامي الصحي",
+      title: "My Healthy Food",
+      words: [
+        { ar: "يقوي", en: "strengthens", emoji: "💪" },
+        { ar: "يجب أن", en: "must", emoji: "✅" },
+        { ar: "عضلات", en: "muscles", emoji: "🦾" },
+        { ar: "أكون", en: "I am", emoji: "🧍" },
+      ],
+    },
+  };
+
   let arSession = null;
   let arLastMode = "letters";
+  let arWeekId = 2;
+
+  function getArWeek(weekId = arWeekId) {
+    return AR_WEEK_CATALOG[Number(weekId)] || AR_WEEK_CATALOG[2];
+  }
 
   function speakArabic(text) {
     try {
@@ -3430,18 +3461,43 @@
     }));
   }
 
-  function buildArWriteQuestions(n = AR_TARGET) {
-    const pool = shuffleInPlace([...AR_WORDS]);
-    return pool.slice(0, Math.min(n, pool.length)).map((item) => ({
-      kind: "write",
-      promptHtml: `<span class="eng-emoji" aria-hidden="true">${item.emoji}</span><span class="eng-copy-word">${item.en}</span>`,
+  function buildArWriteQuestions(n = AR_TARGET, wordPool = AR_WORDS) {
+    const pool = shuffleInPlace([...wordPool]);
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const item = pool[i % pool.length];
+      out.push({
+        kind: "write",
+        promptHtml: `<span class="eng-emoji" aria-hidden="true">${item.emoji || "✨"}</span><span class="eng-copy-word">${item.en}</span>`,
+        ar: item.ar,
+        en: item.en,
+        emoji: item.emoji,
+        answer: item.ar,
+        speak: item.ar,
+        hint: "Write the Arabic word, then POW!",
+      });
+    }
+    return out;
+  }
+
+  function buildArWeekLearnQuestions(weekId) {
+    const week = getArWeek(weekId);
+    return shuffleInPlace([...week.words]).map((item) => ({
+      kind: "week-learn",
       ar: item.ar,
       en: item.en,
       emoji: item.emoji,
       answer: item.ar,
       speak: item.ar,
-      hint: "Write the Arabic word, then POW!",
+      hint: "See English · tap to show Arabic",
     }));
+  }
+
+  function buildArWeekQuizQuestions(weekId) {
+    const week = getArWeek(weekId);
+    // Two passes through the week words so the quiz has enough rounds
+    const doubled = [...week.words, ...week.words];
+    return buildArWriteQuestions(doubled.length, doubled);
   }
 
   function startArPractice(mode) {
@@ -3454,6 +3510,32 @@
           : buildArLetterQuestions(AR_TARGET);
     arSession = {
       mode,
+      weekId: null,
+      questions,
+      index: 0,
+      correct: 0,
+      firstTryCorrect: 0,
+      attemptsOnCurrent: 0,
+      answered: false,
+      flashRevealed: false,
+    };
+    showScreen("ar-play");
+    renderArQuestion();
+  }
+
+  function startArWeek(weekId, mode) {
+    arWeekId = Number(weekId) || 2;
+    const week = getArWeek(arWeekId);
+    const practiceMode = mode === "quiz" ? "week-quiz" : "week-learn";
+    arLastMode = practiceMode;
+    const questions =
+      practiceMode === "week-quiz"
+        ? buildArWeekQuizQuestions(arWeekId)
+        : buildArWeekLearnQuestions(arWeekId);
+    arSession = {
+      mode: practiceMode,
+      weekId: arWeekId,
+      weekTitle: `Week ${week.week} · ${week.title}`,
       questions,
       index: 0,
       correct: 0,
@@ -3499,11 +3581,15 @@
     if ($("ar-stars")) $("ar-stars").textContent = String(arSession.correct);
     if ($("ar-mode-tag")) {
       $("ar-mode-tag").textContent =
-        arSession.mode === "flash"
-          ? "Flashcards"
-          : arSession.mode === "words"
-            ? "Write Words"
-            : "Letters";
+        arSession.mode === "week-learn"
+          ? `${arSession.weekTitle || "Week"} · Learn`
+          : arSession.mode === "week-quiz"
+            ? `${arSession.weekTitle || "Week"} · Quiz`
+            : arSession.mode === "flash"
+              ? "Flashcards"
+              : arSession.mode === "words"
+                ? "Write Words"
+                : "Letters";
     }
     if ($("ar-feedback")) {
       $("ar-feedback").textContent = "";
@@ -3518,13 +3604,18 @@
     const choices = $("ar-choices");
     const hearBtn = $("btn-ar-hear");
 
-    if (arSession.mode === "flash") {
+    if (arSession.mode === "flash" || arSession.mode === "week-learn") {
+      const teachEnFirst = arSession.mode === "week-learn";
       if (prompt) {
         prompt.className = "eng-prompt ar-prompt";
         prompt.textContent = "";
         prompt.hidden = true;
       }
-      if (hint) hint.textContent = "Tap the card to show English";
+      if (hint) {
+        hint.textContent = teachEnFirst
+          ? "See English · tap to show Arabic"
+          : "Tap the card to show English";
+      }
       if (hearBtn) hearBtn.hidden = false;
       if (choices) choices.hidden = true;
       const flash = $("ar-flash-card");
@@ -3535,23 +3626,43 @@
       if (flash) {
         flash.hidden = false;
         flash.classList.remove("revealed");
+        flash.classList.toggle("ar-learn-en-first", teachEnFirst);
       }
       if (flashEmoji) flashEmoji.textContent = q.emoji || "✨";
-      if (flashAr) flashAr.textContent = q.ar || "";
-      if (flashEn) {
-        flashEn.textContent = q.en || "";
-        flashEn.hidden = true;
-      }
-      if (flashTap) {
-        flashTap.hidden = false;
-        flashTap.textContent = "Tap to show English";
+      if (teachEnFirst) {
+        // Teach: English on front, Arabic revealed on tap
+        if (flashEn) {
+          flashEn.textContent = q.en || "";
+          flashEn.hidden = false;
+        }
+        if (flashAr) {
+          flashAr.textContent = q.ar || "";
+          flashAr.hidden = true;
+        }
+        if (flashTap) {
+          flashTap.hidden = false;
+          flashTap.textContent = "Tap to show Arabic";
+        }
+      } else {
+        if (flashAr) {
+          flashAr.textContent = q.ar || "";
+          flashAr.hidden = false;
+        }
+        if (flashEn) {
+          flashEn.textContent = q.en || "";
+          flashEn.hidden = true;
+        }
+        if (flashTap) {
+          flashTap.hidden = false;
+          flashTap.textContent = "Tap to show English";
+        }
+        if (q.speak) window.setTimeout(() => speakArabic(q.speak), 250);
       }
       if ($("btn-ar-next")) $("btn-ar-next").hidden = false;
-      if (q.speak) window.setTimeout(() => speakArabic(q.speak), 250);
       return;
     }
 
-    if (arSession.mode === "words") {
+    if (arSession.mode === "words" || arSession.mode === "week-quiz") {
       if (prompt) {
         prompt.hidden = false;
         prompt.className = "eng-prompt eng-prompt-word ar-prompt";
@@ -3613,14 +3724,21 @@
   }
 
   function flipArFlashCard() {
-    if (!arSession || arSession.mode !== "flash") return;
+    if (!arSession || (arSession.mode !== "flash" && arSession.mode !== "week-learn")) return;
     const q = arCurrent();
     if (!q) return;
     arSession.flashRevealed = true;
     const flash = $("ar-flash-card");
+    const flashAr = $("ar-flash-ar");
     const flashEn = $("ar-flash-en");
     const flashTap = $("ar-flash-tap");
     if (flash) flash.classList.add("revealed");
+    if (arSession.mode === "week-learn") {
+      if (flashAr) flashAr.hidden = false;
+      if (flashTap) flashTap.textContent = "Arabic shown";
+      speakArabic(q.ar);
+      return;
+    }
     if (flashEn) flashEn.hidden = false;
     if (flashTap) flashTap.textContent = "English shown";
     speakArabic(q.ar);
@@ -3628,7 +3746,13 @@
 
   function submitArWrite(event) {
     if (event) event.preventDefault();
-    if (!arSession || arSession.answered || arSession.mode !== "words") return;
+    if (
+      !arSession ||
+      arSession.answered ||
+      (arSession.mode !== "words" && arSession.mode !== "week-quiz")
+    ) {
+      return;
+    }
     const q = arCurrent();
     const input = $("ar-write-input");
     if (!q || !input) return;
@@ -3655,7 +3779,13 @@
   }
 
   function finishArWriteSelfCheck(gotIt) {
-    if (!arSession || arSession.mode !== "words" || arSession._writeSettled) return;
+    if (
+      !arSession ||
+      (arSession.mode !== "words" && arSession.mode !== "week-quiz") ||
+      arSession._writeSettled
+    ) {
+      return;
+    }
     arSession._writeSettled = true;
     if (gotIt) {
       arSession.correct += 1;
@@ -3764,15 +3894,22 @@
     const firstTry = arSession.firstTryCorrect;
     const pct = Math.round((firstTry / total) * 100);
     const title =
-      arSession.mode === "flash"
-        ? "Arabic · Flashcards"
-        : arSession.mode === "words"
-          ? "Arabic · Write Words"
-          : "Arabic · Letters";
-    const reward = maybeAwardRobloxPoints(pct, firstTry, total, {
-      week: "AR",
-      title,
-    });
+      arSession.mode === "week-learn"
+        ? `Arabic · ${arSession.weekTitle || "Week"} · Learn`
+        : arSession.mode === "week-quiz"
+          ? `Arabic · ${arSession.weekTitle || "Week"} · Quiz`
+          : arSession.mode === "flash"
+            ? "Arabic · Flashcards"
+            : arSession.mode === "words"
+              ? "Arabic · Write Words"
+              : "Arabic · Letters";
+    const reward =
+      arSession.mode === "week-learn"
+        ? { awarded: false, points: 0, total: getRobloxPoints() }
+        : maybeAwardRobloxPoints(pct, firstTry, total, {
+            week: arSession.weekId ? `AR${arSession.weekId}` : "AR",
+            title,
+          });
     const resultsTitle = $("ar-results-title");
     const resultsSub = $("ar-results-sub");
     const grid = $("ar-results-grid");
@@ -8724,6 +8861,12 @@
       .catch(() => {});
   }
 
+  document.querySelectorAll("[data-ar-week]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pokeAudio();
+      startArWeek(btn.getAttribute("data-ar-week"), btn.getAttribute("data-ar-mode") || "learn");
+    });
+  });
   $("btn-ar-letters")?.addEventListener("click", () => {
     pokeAudio();
     startArPractice("letters");
@@ -8755,7 +8898,7 @@
     }
   });
   $("btn-ar-next")?.addEventListener("click", () => {
-    if (arSession?.mode === "flash") {
+    if (arSession?.mode === "flash" || arSession?.mode === "week-learn") {
       if (arSession.flashRevealed) {
         arSession.correct += 1;
         arSession.firstTryCorrect += 1;
@@ -8768,6 +8911,10 @@
   });
   $("btn-ar-again")?.addEventListener("click", () => {
     pokeAudio();
+    if (arLastMode === "week-learn" || arLastMode === "week-quiz") {
+      startArWeek(arWeekId, arLastMode === "week-quiz" ? "quiz" : "learn");
+      return;
+    }
     startArPractice(arLastMode || "letters");
   });
 
