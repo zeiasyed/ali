@@ -2726,6 +2726,11 @@ body.ld-answer-mode #answer.ld-quot-input {
   margin-top: 0.35rem;
 }
 
+.ar-self-check .btn {
+  flex: 1 1 6.5rem;
+  min-height: 2.75rem;
+}
+
 .eng-prompt .eng-emoji {
   display: block;
   font-size: clamp(2.6rem, 14vw, 4rem);

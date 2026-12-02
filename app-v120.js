@@ -3803,6 +3803,24 @@
     speakArabic(q.ar || q.answer);
   }
 
+  function repeatArWrite() {
+    if (
+      !arSession ||
+      (arSession.mode !== "words" && arSession.mode !== "week-quiz") ||
+      arSession._writeSettled
+    ) {
+      return;
+    }
+    // Same word again — no score change, just reopen the write box
+    arSession.answered = false;
+    arSession._writeSettled = false;
+    if ($("ar-feedback")) {
+      $("ar-feedback").textContent = "";
+      $("ar-feedback").className = "feedback";
+    }
+    renderArQuestion();
+  }
+
   function finishArWriteSelfCheck(gotIt) {
     if (
       !arSession ||
@@ -8916,6 +8934,7 @@
   $("ar-write-form")?.addEventListener("submit", (e) => submitArWrite(e));
   $("btn-ar-got-it")?.addEventListener("click", () => finishArWriteSelfCheck(true));
   $("btn-ar-missed")?.addEventListener("click", () => finishArWriteSelfCheck(false));
+  $("btn-ar-repeat")?.addEventListener("click", () => repeatArWrite());
   $("btn-ar-quit")?.addEventListener("click", () => {
     if (!arSession) {
       showScreen("arabic");
