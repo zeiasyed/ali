@@ -2749,6 +2749,28 @@ body.ld-answer-mode #answer.ld-quot-input {
   min-height: 2.75rem;
 }
 
+.ar-nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.ar-nav-row[hidden] {
+  display: none !important;
+}
+
+.ar-nav-row .btn {
+  flex: 1 1 8rem;
+  min-height: 3.1rem;
+}
+
+.ar-nav-row .btn[hidden] {
+  display: none !important;
+}
+
 .eng-prompt .eng-emoji {
   display: block;
   font-size: clamp(2.6rem, 14vw, 4rem);

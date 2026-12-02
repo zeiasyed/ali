@@ -3747,6 +3747,8 @@
       $("ar-feedback").className = "feedback";
     }
     if ($("btn-ar-next")) $("btn-ar-next").hidden = true;
+    if ($("btn-ar-back")) $("btn-ar-back").hidden = true;
+    if ($("ar-nav-row")) $("ar-nav-row").hidden = true;
 
     hideArExtraPanels();
 
@@ -3809,7 +3811,7 @@
         }
         if (q.speak) window.setTimeout(() => speakArabic(q.speak), 250);
       }
-      if ($("btn-ar-next")) $("btn-ar-next").hidden = false;
+      syncArLearnNav();
       return;
     }
 
@@ -4065,6 +4067,32 @@
     const gap = retryGap(1, 2);
     const at = Math.min(arSession.questions.length, arSession.index + gap);
     arSession.questions.splice(at, 0, clone);
+  }
+
+  function syncArLearnNav() {
+    const isLearnNav =
+      arSession &&
+      (arSession.mode === "flash" || arSession.mode === "week-learn");
+    const nav = $("ar-nav-row");
+    const nextBtn = $("btn-ar-next");
+    const backBtn = $("btn-ar-back");
+    if (!isLearnNav) {
+      if (nav) nav.hidden = true;
+      if (nextBtn) nextBtn.hidden = true;
+      if (backBtn) backBtn.hidden = true;
+      return;
+    }
+    if (nav) nav.hidden = false;
+    if (nextBtn) nextBtn.hidden = false;
+    if (backBtn) backBtn.hidden = arSession.index <= 0;
+  }
+
+  function retreatArQuestion() {
+    if (!arSession) return;
+    if (arSession.mode !== "flash" && arSession.mode !== "week-learn") return;
+    if (arSession.index <= 0) return;
+    arSession.index -= 1;
+    renderArQuestion();
   }
 
   function advanceArQuestion() {
@@ -9104,6 +9132,9 @@
       return;
     }
     advanceArQuestion();
+  });
+  $("btn-ar-back")?.addEventListener("click", () => {
+    retreatArQuestion();
   });
   $("btn-ar-again")?.addEventListener("click", () => {
     pokeAudio();
