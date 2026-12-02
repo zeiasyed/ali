@@ -3670,7 +3670,7 @@
 
     if (arSession.mode === "words" || arSession.mode === "week-quiz") {
       const easyShowAr =
-        arSession.mode === "week-quiz" && arSession.quizDiff !== "medium";
+        arSession.mode === "week-quiz" && arSession.quizDiff === "easy";
       if (prompt) {
         prompt.hidden = false;
         prompt.className = "eng-prompt eng-prompt-word ar-prompt";
@@ -3701,6 +3701,9 @@
       if (writeInput) {
         writeInput.disabled = false;
         writeInput.value = "";
+        // Medium: no Arabic on screen at all (English placeholder only)
+        writeInput.placeholder = easyShowAr ? "اكتب هنا" : "Write here";
+        writeInput.removeAttribute("readonly");
         window.setTimeout(() => {
           try {
             writeInput.focus({ preventScroll: true });
