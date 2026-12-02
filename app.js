@@ -2558,6 +2558,151 @@
     });
   }
 
+  // Arabic write pad: ink only (no Scribble → no English guessing)
+  const arWritePad = {
+    ready: false,
+    drawing: false,
+    lastX: 0,
+    lastY: 0,
+    ctx: null,
+    strokeCount: 0,
+    inkDistance: 0,
+  };
+
+  function arWritePadHasInk() {
+    return arWritePad.strokeCount >= 1 && arWritePad.inkDistance >= 20;
+  }
+
+  function resizeArWritePad() {
+    const canvas = $("ar-write-canvas");
+    const wrap = canvas?.parentElement;
+    if (!canvas || !wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const cssW = Math.max(1, Math.floor(rect.width));
+    const cssH = Math.max(1, Math.floor(rect.height || 180));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(cssW * dpr);
+    canvas.height = Math.floor(cssH * dpr);
+    canvas.style.width = `${cssW}px`;
+    canvas.style.height = `${cssH}px`;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#1a1f36";
+    ctx.fillStyle = "#1a1f36";
+    ctx.lineWidth = 5;
+    arWritePad.ctx = ctx;
+  }
+
+  function clearArWritePad() {
+    const canvas = $("ar-write-canvas");
+    if (!canvas) return;
+    if (!arWritePad.ctx) resizeArWritePad();
+    if (!arWritePad.ctx) return;
+    const rect = canvas.getBoundingClientRect();
+    arWritePad.ctx.clearRect(0, 0, rect.width || canvas.width, rect.height || canvas.height);
+    arWritePad.strokeCount = 0;
+    arWritePad.inkDistance = 0;
+  }
+
+  function setupArWritePad() {
+    const canvas = $("ar-write-canvas");
+    if (!canvas || arWritePad.ready) return;
+    arWritePad.ready = true;
+
+    const pos = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+
+    const penWidth = (e) => {
+      if (e.pointerType === "pen") {
+        const pressure = Number.isFinite(e.pressure) && e.pressure > 0 ? e.pressure : 0.5;
+        return 2.4 + pressure * 6;
+      }
+      return 5;
+    };
+
+    canvas.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        arWritePad.drawing = true;
+        arWritePad.strokeCount += 1;
+        const p = pos(e);
+        arWritePad.lastX = p.x;
+        arWritePad.lastY = p.y;
+        const ctx = arWritePad.ctx;
+        if (!ctx) return;
+        ctx.lineWidth = penWidth(e);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+        arWritePad.inkDistance += 2;
+      },
+      { passive: false }
+    );
+
+    canvas.addEventListener(
+      "pointermove",
+      (e) => {
+        if (!arWritePad.drawing) return;
+        e.preventDefault();
+        const p = pos(e);
+        const ctx = arWritePad.ctx;
+        if (!ctx) return;
+        const dx = p.x - arWritePad.lastX;
+        const dy = p.y - arWritePad.lastY;
+        arWritePad.inkDistance += Math.hypot(dx, dy);
+        ctx.lineWidth = penWidth(e);
+        ctx.beginPath();
+        ctx.moveTo(arWritePad.lastX, arWritePad.lastY);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        arWritePad.lastX = p.x;
+        arWritePad.lastY = p.y;
+      },
+      { passive: false }
+    );
+
+    const endDraw = (e) => {
+      if (!arWritePad.drawing) return;
+      arWritePad.drawing = false;
+      try {
+        canvas.releasePointerCapture(e.pointerId);
+      } catch (_) {
+        /* ignore */
+      }
+    };
+    canvas.addEventListener("pointerup", endDraw);
+    canvas.addEventListener("pointercancel", endDraw);
+    canvas.addEventListener("lostpointercapture", () => {
+      arWritePad.drawing = false;
+    });
+
+    window.addEventListener("resize", () => {
+      if (
+        arSession &&
+        (arSession.mode === "words" || arSession.mode === "week-quiz") &&
+        $("ar-write-form") &&
+        !$("ar-write-form").hidden
+      ) {
+        resizeArWritePad();
+      }
+    });
+  }
+
+  function prepareArWritePad() {
+    setupArWritePad();
+    requestAnimationFrame(() => {
+      resizeArWritePad();
+      clearArWritePad();
+    });
+  }
+
   function syncEngWordKeyboard() {
     const input = $("eng-word-input");
     if (!input) return;
@@ -3678,17 +3823,20 @@
       }
       if (hint) {
         hint.textContent = easyShowAr
-          ? "Easy · copy the Arabic word, then POW!"
-          : "Write the Arabic word from memory, then POW!";
+          ? "Easy · copy the Arabic word on the pad, then POW!"
+          : "Draw the Arabic word from memory, then POW!";
       }
       if (hearBtn) hearBtn.hidden = true;
       if (choices) choices.hidden = true;
       const writeForm = $("ar-write-form");
-      const writeInput = $("ar-write-input");
       const reveal = $("ar-reveal");
       const model = $("ar-model-word");
       if (writeForm) writeForm.hidden = false;
       if (reveal) reveal.hidden = true;
+      if ($("btn-ar-pow")) $("btn-ar-pow").hidden = false;
+      if ($("btn-ar-clear-pad")) $("btn-ar-clear-pad").hidden = false;
+      const padHint = document.querySelector("#ar-write-form .ar-write-hint");
+      if (padHint) padHint.hidden = false;
       if (model) {
         if (easyShowAr) {
           model.hidden = false;
@@ -3698,20 +3846,7 @@
           model.textContent = "";
         }
       }
-      if (writeInput) {
-        writeInput.disabled = false;
-        writeInput.value = "";
-        // Medium: no Arabic on screen at all (English placeholder only)
-        writeInput.placeholder = easyShowAr ? "اكتب هنا" : "Write here";
-        writeInput.removeAttribute("readonly");
-        window.setTimeout(() => {
-          try {
-            writeInput.focus({ preventScroll: true });
-          } catch {
-            writeInput.focus();
-          }
-        }, 120);
-      }
+      prepareArWritePad();
       return;
     }
 
@@ -3779,25 +3914,33 @@
       return;
     }
     const q = arCurrent();
-    const input = $("ar-write-input");
-    if (!q || !input) return;
+    if (!q) return;
 
-    const yours = String(input.value || "").trim();
+    if (!arWritePadHasInk()) {
+      if ($("ar-feedback")) {
+        $("ar-feedback").textContent = "Draw the Arabic word on the pad first!";
+        $("ar-feedback").className = "feedback bad";
+      }
+      return;
+    }
+
     arSession.answered = true;
-    input.disabled = true;
 
     const writeForm = $("ar-write-form");
     const reveal = $("ar-reveal");
-    if (writeForm) writeForm.hidden = true;
+    // Keep the pad visible under the answer so he can compare his ink
+    if (writeForm) writeForm.hidden = false;
+    if ($("btn-ar-pow")) $("btn-ar-pow").hidden = true;
+    if ($("btn-ar-clear-pad")) $("btn-ar-clear-pad").hidden = true;
+    const hintEl = document.querySelector("#ar-write-form .ar-write-hint");
+    if (hintEl) hintEl.hidden = true;
     if (reveal) reveal.hidden = false;
     if ($("ar-reveal-ar")) $("ar-reveal-ar").textContent = q.ar || q.answer || "";
     if ($("ar-reveal-yours")) {
-      $("ar-reveal-yours").textContent = yours
-        ? `Your writing: ${yours}`
-        : "Your writing: (blank)";
+      $("ar-reveal-yours").textContent = "Compare your drawing on the pad ↑";
     }
     if ($("ar-feedback")) {
-      $("ar-feedback").textContent = "Compare your writing — how close are you?";
+      $("ar-feedback").textContent = "Look at the correct Arabic — how close are you?";
       $("ar-feedback").className = "feedback";
     }
     speakArabic(q.ar || q.answer);
@@ -3811,13 +3954,17 @@
     ) {
       return;
     }
-    // Same word again — no score change, just reopen the write box
+    // Same word again — no score change, just reopen the write pad
     arSession.answered = false;
     arSession._writeSettled = false;
     if ($("ar-feedback")) {
       $("ar-feedback").textContent = "";
       $("ar-feedback").className = "feedback";
     }
+    if ($("btn-ar-pow")) $("btn-ar-pow").hidden = false;
+    if ($("btn-ar-clear-pad")) $("btn-ar-clear-pad").hidden = false;
+    const hintEl = document.querySelector("#ar-write-form .ar-write-hint");
+    if (hintEl) hintEl.hidden = false;
     renderArQuestion();
   }
 
@@ -8932,6 +9079,7 @@
   });
   $("ar-flash-card")?.addEventListener("click", () => flipArFlashCard());
   $("ar-write-form")?.addEventListener("submit", (e) => submitArWrite(e));
+  $("btn-ar-clear-pad")?.addEventListener("click", () => clearArWritePad());
   $("btn-ar-got-it")?.addEventListener("click", () => finishArWriteSelfCheck(true));
   $("btn-ar-missed")?.addEventListener("click", () => finishArWriteSelfCheck(false));
   $("btn-ar-repeat")?.addEventListener("click", () => repeatArWrite());
