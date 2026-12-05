@@ -6648,6 +6648,559 @@
         },
       ],
     },
+    10: {
+      week: 10,
+      unit: "Geography",
+      title: "Oceans and Deserts",
+      guiding: "How do natural features influence movement and resources?",
+      eyebrow: "California Studies Weekly · Week 10",
+      tagline: "Unit: Geography · Deserts, deltas, oceans & coasts",
+      lessons: [
+        {
+          emoji: "🏜️",
+          badge: "Week 10 · Learning",
+          title: "Oceans and Deserts",
+          body: [
+            "This week we keep studying natural features and landforms.",
+            "Deserts. Oceans. Coasts. Deltas.",
+            "Big question:",
+            "How do natural features influence movement and resources?",
+          ],
+          remember: "Natural features shape travel and resources.",
+        },
+        {
+          emoji: "🌵",
+          badge: "Deserts",
+          title: "What Is a Desert?",
+          body: [
+            "Deserts are areas of land with very little water.",
+            "Dry soil is usually low in nutrients.",
+            "Deserts are often hot in the day and colder at night.",
+          ],
+          remember: "Desert = very little water · hot days · cooler nights.",
+        },
+        {
+          emoji: "🌬️",
+          badge: "Sand dunes",
+          title: "Wind and Sand Dunes",
+          body: [
+            "Sand is like dry soil.",
+            "Wind moves desert sand and builds sand dunes.",
+            "Sand dunes shift and change quickly over time.",
+          ],
+          remember: "Wind shapes deserts into shifting sand dunes.",
+        },
+        {
+          emoji: "🦎",
+          badge: "Desert life",
+          title: "Plants and Animals in the Desert",
+          body: [
+            "Desert plants survive on little or no water.",
+            "Cacti and small brush grow long roots to reach deep water.",
+            "Desert animals are often small — reptiles, spiders, and mammals like coyotes.",
+          ],
+          remember: "Desert life adapts to little water.",
+        },
+        {
+          emoji: "💎",
+          badge: "Desert resources",
+          title: "Rocks and Minerals",
+          body: [
+            "Many deserts have rocks and minerals under the sand.",
+            "Wind can uncover rocks and minerals near the surface.",
+            "The rough desert landscape changes every day.",
+          ],
+          remember: "Deserts can hide rocks and minerals under sand.",
+        },
+        {
+          emoji: "💧",
+          badge: "Water",
+          title: "Water Is a Natural Resource",
+          body: [
+            "Water is necessary for all life forms.",
+            "Rivers, streams, lakes, and oceans are home to many plants and animals.",
+            "People and animals get water — and food — from bodies of water.",
+          ],
+          remember: "Water is a natural resource all life needs.",
+        },
+        {
+          emoji: "🏞️",
+          badge: "Rivers",
+          title: "From Streams to Oceans",
+          body: [
+            "Water can change landforms.",
+            "Mountain streams connect to form rivers.",
+            "Rivers connect to larger rivers, then to lakes and oceans.",
+            "Oceans are saltwater and cover most of Earth’s surface.",
+          ],
+          remember: "Streams → rivers → lakes & oceans.",
+        },
+        {
+          emoji: "🔺",
+          badge: "Deltas",
+          title: "What Is a Delta?",
+          body: [
+            "A delta forms when water moves across the land.",
+            "Land carried in the water builds up where it meets a larger water source.",
+            "Deltas can have wetlands and rich soil for plants.",
+          ],
+          remember: "Delta = built-up land where a river meets larger water.",
+        },
+        {
+          emoji: "🌊",
+          badge: "Coasts",
+          title: "Banks, Shores, and Coasts",
+          body: [
+            "The edge of land beside a stream or river is a bank or shore.",
+            "The edge of land beside the ocean is a coast.",
+            "Coasts can be many miles long — the border between continents and oceans.",
+          ],
+          remember: "River edge = bank/shore · Ocean edge = coast.",
+        },
+        {
+          emoji: "🐋",
+          badge: "Ocean life",
+          title: "Life in Oceans and Rivers",
+          body: [
+            "Fish, whales, walruses, seals, birds, and reptiles find shelter and food in oceans and rivers.",
+            "Oceans and rivers support many living things.",
+            "Natural water features help movement and give resources!",
+          ],
+          remember: "Oceans and rivers give shelter and food.",
+        },
+        {
+          emoji: "⭐",
+          badge: "You did it!",
+          title: "Ready, Ocean & Desert Explorer!",
+          body: [
+            "You learned deserts, dunes, deltas, oceans, coasts, and water resources!",
+            "Pick Easy, Medium, or Hard for the quiz.",
+            "Hit 90%+ to earn Roblox points!",
+          ],
+          remember: "Learn first. Then take the quiz.",
+        },
+      ],
+      study: [
+        {
+          title: "Deserts",
+          items: [
+            "Deserts have <strong>very little water</strong> and soil that is often low in nutrients.",
+            "Hot in the day, colder at night.",
+            "Wind moves sand and forms shifting <strong>sand dunes</strong>.",
+            "Plants like cacti grow <strong>long roots</strong>; animals are often small (reptiles, spiders, coyotes).",
+            "Rocks and <strong>minerals</strong> can be under the sand; wind uncovers them.",
+          ],
+        },
+        {
+          title: "Water & deltas",
+          items: [
+            "Water is a <strong>natural resource</strong> necessary for life.",
+            "Mountain streams → rivers → lakes and oceans.",
+            "Oceans are <strong>saltwater</strong> and cover most of Earth’s surface.",
+            "A <strong>delta</strong> builds up where river land meets a larger water source; wetlands + rich soil.",
+          ],
+        },
+        {
+          title: "Oceans & coasts",
+          items: [
+            "River/stream edge = <strong>bank</strong> or <strong>shore</strong>.",
+            "Ocean edge = <strong>coast</strong> (border of continents and oceans).",
+            "Fish, whales, seals, birds, and more find food and shelter in oceans and rivers.",
+            "Guiding question: How do natural features influence <strong>movement and resources</strong>?",
+          ],
+        },
+      ],
+      banks: [
+        {
+          id: "w10-guiding",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "This week’s big question is about natural features and __________.",
+              choices: ["resources", "only map titles", "only city names", "only time zones"],
+              answer: "resources",
+              explain: "How natural features influence movement and resources.",
+            },
+            {
+              difficulty: "medium",
+              type: "fill",
+              prompt: "Tap the best word:",
+              text: "Natural features can influence movement and __________.",
+              choices: ["resources", "punctuation", "map keys only", "calendar months"],
+              answer: "resources",
+              explain: "Natural features affect resources people and animals use.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "How can deserts and oceans influence movement and resources?",
+              choices: [
+                "They can make travel harder or easier and change what water, food, or minerals are nearby",
+                "They only change the names of cities",
+                "They only decide which day is Monday",
+                "They only rename continents every year",
+              ],
+              answer:
+                "They can make travel harder or easier and change what water, food, or minerals are nearby",
+              explain: "Natural features shape routes and available resources.",
+            },
+          ],
+        },
+        {
+          id: "w10-desert-def",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Deserts are areas of land with very little __________.",
+              choices: ["water", "sand always", "wind", "sunlight"],
+              answer: "water",
+              explain: "Deserts have very little water.",
+            },
+            {
+              difficulty: "medium",
+              type: "tf",
+              prompt: "True or False:",
+              text: "Desert soil is usually high in nutrients.",
+              choices: ["TRUE", "FALSE"],
+              answer: "FALSE",
+              explain: "Dryness keeps desert soil from being high in nutrients.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Deserts are often hot during the day and __________ at night.",
+              choices: ["colder", "much hotter", "exactly the same", "covered in snow always"],
+              answer: "colder",
+              explain: "Desert nights are usually cooler.",
+            },
+          ],
+        },
+        {
+          id: "w10-dunes",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "What moves sand to make sand dunes?",
+              choices: ["Wind", "Only volcanoes", "Only mapmakers", "Only oceans"],
+              answer: "Wind",
+              explain: "Wind moves desert sand into dunes.",
+            },
+            {
+              difficulty: "medium",
+              type: "fill",
+              prompt: "Tap the best word:",
+              text: "Sand dunes __________ and change quickly over time.",
+              choices: ["shift", "freeze forever", "turn into oceans", "become mountains overnight"],
+              answer: "shift",
+              explain: "Dunes shift and change quickly.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Sand in a desert is most like __________.",
+              choices: ["dry soil", "ocean water", "wet mud", "mountain snow"],
+              answer: "dry soil",
+              explain: "Sand is similar to dry soil.",
+            },
+          ],
+        },
+        {
+          id: "w10-desert-life",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Cacti grow long __________ to reach deep water.",
+              choices: ["roots", "wings", "peaks", "coasts"],
+              answer: "roots",
+              explain: "Long roots help desert plants find water.",
+            },
+            {
+              difficulty: "medium",
+              type: "tf",
+              prompt: "True or False:",
+              text: "Desert animals are often small, like reptiles, spiders, and coyotes.",
+              choices: ["TRUE", "FALSE"],
+              answer: "TRUE",
+              explain: "Many desert animals are small.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Plant life in the desert survives on __________.",
+              choices: [
+                "little to no water",
+                "constant rain every day",
+                "only ocean waves",
+                "only mountain snowmelt every hour",
+              ],
+              answer: "little to no water",
+              explain: "Desert plants are adapted to little water.",
+            },
+          ],
+        },
+        {
+          id: "w10-desert-minerals",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Under desert sand you can often find rocks and __________.",
+              choices: ["minerals", "oceans", "forests", "glaciers"],
+              answer: "minerals",
+              explain: "Many deserts have rocks and minerals under the sand.",
+            },
+            {
+              difficulty: "medium",
+              type: "fill",
+              prompt: "Tap the best word:",
+              text: "__________ can uncover rocks and minerals near the desert surface.",
+              choices: ["Wind", "Only maps", "Only clocks", "Only city lights"],
+              answer: "Wind",
+              explain: "Wind uncovers rocks and minerals.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "The rough desert landscape __________.",
+              choices: [
+                "changes daily",
+                "never changes at all",
+                "only changes once every million years and never from wind",
+                "is always covered by ocean water",
+              ],
+              answer: "changes daily",
+              explain: "Wind and sand keep reshaping the desert.",
+            },
+          ],
+        },
+        {
+          id: "w10-water-resource",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Water is necessary for __________.",
+              choices: ["all life forms", "only deserts", "only maps", "only sand dunes"],
+              answer: "all life forms",
+              explain: "All life needs water.",
+            },
+            {
+              difficulty: "medium",
+              type: "tf",
+              prompt: "True or False:",
+              text: "Water is a natural resource.",
+              choices: ["TRUE", "FALSE"],
+              answer: "TRUE",
+              explain: "Yes — water is a natural resource.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Streams and rivers provide water for people, animals, and __________.",
+              choices: ["plants", "only volcanoes", "only continents", "only map borders"],
+              answer: "plants",
+              explain: "People, animals, and plants use stream and river water.",
+            },
+          ],
+        },
+        {
+          id: "w10-rivers-oceans",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Oceans are bodies of __________.",
+              choices: ["saltwater", "only fresh mountain snow", "only desert sand", "only dry soil"],
+              answer: "saltwater",
+              explain: "Oceans are saltwater.",
+            },
+            {
+              difficulty: "medium",
+              type: "fill",
+              prompt: "Tap the best word:",
+              text: "Oceans cover __________ of Earth’s surface.",
+              choices: ["most", "none", "only a tiny corner", "only one continent"],
+              answer: "most",
+              explain: "Oceans cover most of Earth’s surface.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Which path best shows how water can connect?",
+              choices: [
+                "Mountain streams → rivers → lakes and oceans",
+                "Oceans → deserts → sand dunes → mountains only",
+                "Deserts → coasts → mountain peaks with no water",
+                "Sand dunes → minerals → cities → time zones",
+              ],
+              answer: "Mountain streams → rivers → lakes and oceans",
+              explain: "Streams join into rivers that reach lakes and oceans.",
+            },
+          ],
+        },
+        {
+          id: "w10-delta",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "A delta forms when __________ moves across the land.",
+              choices: ["water", "only wind", "only sunlight", "only sand"],
+              answer: "water",
+              explain: "Moving water builds deltas.",
+            },
+            {
+              difficulty: "medium",
+              type: "fill",
+              prompt: "Tap the best word:",
+              text: "A delta can have wetlands and rich __________ for plants.",
+              choices: ["soil", "sand dunes only", "salt only", "peaks"],
+              answer: "soil",
+              explain: "Deltas often have rich soil.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Land carried by water builds up where the water connects with __________.",
+              choices: [
+                "larger water sources",
+                "only desert dunes",
+                "only mountain peaks",
+                "only map legends",
+              ],
+              answer: "larger water sources",
+              explain: "That built-up land area is called a delta.",
+            },
+          ],
+        },
+        {
+          id: "w10-coasts",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "The edge of land beside the ocean is called a __________.",
+              choices: ["coast", "desert", "delta only", "sand dune"],
+              answer: "coast",
+              explain: "Ocean edges are coasts.",
+            },
+            {
+              difficulty: "medium",
+              type: "fill",
+              prompt: "Tap the best word:",
+              text: "The edge of land beside a stream or river is a bank or __________.",
+              choices: ["shore", "ocean", "continent", "mineral"],
+              answer: "shore",
+              explain: "River edges are banks or shores.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Coasts make up the border between continents and __________.",
+              choices: ["oceans", "deserts only", "sand dunes only", "valleys only"],
+              answer: "oceans",
+              explain: "Coasts border continents and oceans.",
+            },
+          ],
+        },
+        {
+          id: "w10-ocean-life",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Fish and whales can find shelter and food in __________.",
+              choices: ["oceans and rivers", "only deserts", "only sand dunes", "only mountain peaks"],
+              answer: "oceans and rivers",
+              explain: "Many animals live in oceans and rivers.",
+            },
+            {
+              difficulty: "medium",
+              type: "tf",
+              prompt: "True or False:",
+              text: "Birds and seals can find food in oceans and rivers.",
+              choices: ["TRUE", "FALSE"],
+              answer: "TRUE",
+              explain: "Oceans and rivers support many animals.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Which list best fits animals that use oceans and rivers?",
+              choices: [
+                "Fish, whales, walruses, seals, birds, reptiles",
+                "Only cacti and sand dunes",
+                "Only coyotes and desert spiders",
+                "Only mapmakers and cartographers",
+              ],
+              answer: "Fish, whales, walruses, seals, birds, reptiles",
+              explain: "Those animals find shelter and food in oceans and rivers.",
+            },
+          ],
+        },
+        {
+          id: "w10-compare",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Which place usually has very little water?",
+              choices: ["Desert", "Ocean", "River", "Lake"],
+              answer: "Desert",
+              explain: "Deserts have very little water.",
+            },
+            {
+              difficulty: "medium",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Which natural feature is saltwater covering most of Earth?",
+              choices: ["Ocean", "Desert", "Sand dune", "Mountain stream"],
+              answer: "Ocean",
+              explain: "Oceans are saltwater and cover most of Earth.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Compared with a desert, a delta is more likely to have __________.",
+              choices: [
+                "wetlands and rich soil for plants",
+                "almost no water and shifting dunes only",
+                "only hot dry sand with no plants",
+                "only rocks with no water nearby",
+              ],
+              answer: "wetlands and rich soil for plants",
+              explain: "Deltas can have wetlands and rich soil.",
+            },
+          ],
+        },
+      ],
+    },
   };
 
   function getSsWeek() {
@@ -7217,8 +7770,11 @@
     const base = String(name || "");
     const patterns = [
       /week[_\s-]*0*(\d{1,2})/i,
-      /\bw\s*0*(\d{1,2})\b/i,
+      /newsletter[_\s-]*(?:number[_\s-]*)?0*(\d{1,2})/i,
+      /(?:number|no\.?)[_\s-]*0*(\d{1,2})/i,
+      /\bw[_\s-]*0*(\d{1,2})\b/i,
       /\b0*(\d{1,2})\s*student/i,
+      /(?:^|[_\s-])0*(\d{1,2})(?:\.[^.]+)?$/i,
     ];
     for (const re of patterns) {
       const m = base.match(re);
@@ -7421,9 +7977,21 @@
 
   async function handleWeekUploadFile(file, subject) {
     if (!file) return;
-    const week = parseWeekFromFileName(file.name);
+    let week = parseWeekFromFileName(file.name);
     if (!week) {
-      setWeekUploadProgress(0, "Couldn’t find the week number in the file name. Use something like Week_9_….pdf", false);
+      const typed = window.prompt(
+        "Couldn’t find the week number in the file name.\nType the week number (1–36):",
+        ""
+      );
+      const n = Number(String(typed || "").trim());
+      if (Number.isFinite(n) && n >= 1 && n <= 52) week = n;
+    }
+    if (!week) {
+      setWeekUploadProgress(
+        0,
+        "Couldn’t find the week number. Rename like Week_10.pdf or Newsletter_number_10.pdf",
+        false
+      );
       return;
     }
     weekUpload.subject = subject;

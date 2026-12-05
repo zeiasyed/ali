@@ -1,9 +1,9 @@
 {
-  "phase": "idle",
-  "progress": 0,
-  "subject": null,
-  "week": null,
-  "file": null,
-  "message": "Waiting for upload",
-  "updatedAt": null
+  "phase": "ready",
+  "progress": 100,
+  "subject": "social",
+  "week": 10,
+  "file": "inbox/Newsletter_number_10.pdf",
+  "message": "Week 10 ready · Oceans and Deserts",
+  "updatedAt": "2026-12-04T16:57:00.000Z"
 }
