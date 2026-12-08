@@ -1710,12 +1710,16 @@ body.keyboard-only-answer #btn-keyboard {
   width: 100%;
 }
 
-.ss-figure-body svg {
+.ss-figure-body svg,
+.ss-figure-img {
   display: block;
   width: 100%;
   height: auto;
+  max-height: min(42dvh, 340px);
+  object-fit: contain;
   border-radius: 8px;
   background: #fff;
+  border: 2px solid rgba(26, 31, 54, 0.15);
 }
 
 .ss-figure-cap {

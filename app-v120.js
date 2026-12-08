@@ -8300,57 +8300,30 @@
     return ssSession.questions[ssSession.index] || null;
   }
 
-  function ssFigureHtml(kind) {
-    if (kind === "cali-regions") {
-      return `
-        <svg viewBox="0 0 320 220" role="img" aria-label="California regions map">
-          <rect x="8" y="8" width="304" height="204" rx="10" fill="#eef5ff" stroke="#1a1f36" stroke-width="3"/>
-          <path d="M70 30 L95 55 L110 120 L95 190 L70 200 L55 150 Z" fill="#7ec8e3" stroke="#1a1f36" stroke-width="2"/>
-          <path d="M100 40 L150 35 L175 90 L165 180 L115 185 L105 100 Z" fill="#8fbf6a" stroke="#1a1f36" stroke-width="2"/>
-          <path d="M160 30 L210 28 L230 70 L215 150 L175 160 L165 80 Z" fill="#c4a574" stroke="#1a1f36" stroke-width="2"/>
-          <path d="M205 40 L255 50 L270 120 L250 185 L215 170 L200 90 Z" fill="#e8c547" stroke="#1a1f36" stroke-width="2"/>
-          <text x="62" y="118" font-size="11" font-weight="800" fill="#1a1f36">Coast</text>
-          <text x="118" y="110" font-size="11" font-weight="800" fill="#1a1f36">Valley</text>
-          <text x="175" y="100" font-size="11" font-weight="800" fill="#1a1f36">Mtn</text>
-          <text x="220" y="115" font-size="11" font-weight="800" fill="#1a1f36">Desert</text>
-        </svg>
-        <div class="ss-legend" aria-hidden="true">
-          <span><i class="ss-swatch" style="background:#7ec8e3"></i>Central Coast</span>
-          <span><i class="ss-swatch" style="background:#8fbf6a"></i>Central Valley</span>
-          <span><i class="ss-swatch" style="background:#c4a574"></i>Mountains</span>
-          <span><i class="ss-swatch" style="background:#e8c547"></i>Desert</span>
-        </div>`;
-    }
-    if (kind === "biome-na") {
-      return `
-        <svg viewBox="0 0 320 220" role="img" aria-label="Biome map of North America">
-          <rect x="8" y="8" width="304" height="204" rx="10" fill="#f7fbff" stroke="#1a1f36" stroke-width="3"/>
-          <path d="M90 40 L150 35 L200 55 L230 100 L210 160 L150 180 L100 150 L80 100 Z" fill="#d9e7ff" stroke="#1a1f36" stroke-width="2"/>
-          <rect x="115" y="70" width="55" height="40" fill="#6fbf73" stroke="#1a1f36" stroke-width="1.5"/>
-          <rect x="170" y="85" width="40" height="35" fill="#e2c15a" stroke="#1a1f36" stroke-width="1.5"/>
-          <rect x="130" y="118" width="50" height="30" fill="#c4a574" stroke="#1a1f36" stroke-width="1.5"/>
-          <rect x="95" y="95" width="28" height="45" fill="#7ec8e3" stroke="#1a1f36" stroke-width="1.5"/>
-          <text x="20" y="30" font-size="12" font-weight="800" fill="#1a1f36">BIOME MAP</text>
-          <text x="20" y="46" font-size="10" font-weight="700" fill="#5a6478">North America</text>
-        </svg>
-        <div class="ss-legend" aria-hidden="true">
-          <span><i class="ss-swatch" style="background:#6fbf73"></i>Forest</span>
-          <span><i class="ss-swatch" style="background:#e2c15a"></i>Desert</span>
-          <span><i class="ss-swatch" style="background:#c4a574"></i>Mountain</span>
-          <span><i class="ss-swatch" style="background:#7ec8e3"></i>Marine</span>
-        </div>`;
-    }
-    if (kind === "valley-river") {
-      return `
-        <svg viewBox="0 0 320 200" role="img" aria-label="River flowing through a valley">
-          <rect x="8" y="8" width="304" height="184" rx="10" fill="#eaf4ff" stroke="#1a1f36" stroke-width="3"/>
-          <path d="M20 160 L90 70 L130 110 L170 50 L220 105 L270 45 L310 150 L310 190 L20 190 Z" fill="#8fbf6a" stroke="#1a1f36" stroke-width="2"/>
-          <path d="M20 170 Q90 145 140 150 T220 155 T310 165 L310 190 L20 190 Z" fill="#4ea1d9" stroke="#1a1f36" stroke-width="2"/>
-          <text x="140" y="178" font-size="12" font-weight="800" fill="#ffffff">river</text>
-          <text x="125" y="95" font-size="12" font-weight="800" fill="#1a1f36">valley</text>
-        </svg>`;
-    }
-    return "";
+  const SS_FIGURE_IMAGES = {
+    "biome-na": {
+      src: "assets/ss/w9-biome-map.jpg",
+      alt: "Biome map of North America",
+    },
+    "valley-river": {
+      src: "assets/ss/w9-valley-river.jpg",
+      alt: "River flowing through a valley",
+    },
+    "cali-regions": {
+      src: "assets/ss/w9-cali-regions-map.jpg",
+      alt: "California regions map with legend",
+    },
+  };
+
+  function ssFigureHtml(q) {
+    if (q?.figureHtml) return q.figureHtml;
+    const imagePath = q?.image || q?.figureSrc || "";
+    const kind = q?.figure || q?.figureKind || "";
+    const preset = SS_FIGURE_IMAGES[kind];
+    const src = imagePath || preset?.src || "";
+    if (!src) return "";
+    const alt = q?.figureAlt || preset?.alt || q?.figureCaption || "Question image";
+    return `<img class="ss-figure-img" src="${src}" alt="${alt}" loading="eager" decoding="async" />`;
   }
 
   function renderSsFigure(q) {
@@ -8358,8 +8331,7 @@
     const body = $("ss-figure-body");
     const cap = $("ss-figure-cap");
     if (!fig || !body) return;
-    const kind = q?.figure || q?.figureKind || "";
-    const html = q?.figureHtml || (kind ? ssFigureHtml(kind) : "");
+    const html = ssFigureHtml(q);
     if (!html) {
       fig.hidden = true;
       body.innerHTML = "";
