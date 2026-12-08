@@ -8134,6 +8134,12 @@
       .filter(Boolean);
     // All modes shuffle order — Easy 1 keeps the same set, just mixed up
     shuffleInPlace(picked);
+    // Put Study-the-map / Study-the-image questions near the front so they aren't missed
+    picked.sort((a, b) => {
+      const aImg = a.figure || a.image || a.figureSrc ? 0 : 1;
+      const bImg = b.figure || b.image || b.figureSrc ? 0 : 1;
+      return aImg - bImg;
+    });
     return picked;
   }
 
