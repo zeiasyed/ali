@@ -6646,6 +6646,306 @@
             },
           ],
         },
+        // Studies Weekly Week 9 assessment-style items (maps, images, TF, fill)
+        {
+          id: "w9-assess-sharp-peaks",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "tf",
+              prompt: "True or False:",
+              text: "Mountains must have sharp peaks.",
+              choices: ["TRUE", "FALSE"],
+              answer: "FALSE",
+              explain: "Peaks can be sharp or rounded — they do not have to be sharp.",
+            },
+            {
+              difficulty: "medium",
+              type: "tf",
+              prompt: "True or False:",
+              text: "Mountains must have sharp peaks.",
+              choices: ["TRUE", "FALSE"],
+              answer: "FALSE",
+              explain: "False — mountain peaks can be sharp or rounded.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Which statement about mountain peaks is true?",
+              choices: [
+                "Peaks can be sharp or rounded",
+                "Every mountain must have a sharp peak",
+                "Mountains never have peaks",
+                "Peaks are only found under the ocean",
+              ],
+              answer: "Peaks can be sharp or rounded",
+              explain: "Mountains do not have to have sharp peaks.",
+            },
+          ],
+        },
+        {
+          id: "w9-assess-biome-not-ca",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Study the map. Pick the best answer:",
+              text: "California is on the west coast. What biome is NOT in California?",
+              choices: ["desert", "forest", "jungle", "mountain"],
+              answer: "jungle",
+              explain: "California has desert, forest, and mountain biomes — not jungle.",
+              figure: "biome-na",
+              figureCaption: "Biome map of North America",
+            },
+            {
+              difficulty: "medium",
+              type: "mc",
+              prompt: "Study the map. Pick the best answer:",
+              text: "California is on the west coast. What biome is NOT in California?",
+              choices: ["desert", "forest", "jungle", "mountain"],
+              answer: "jungle",
+              explain: "Jungle is not a California biome on this map.",
+              figure: "biome-na",
+              figureCaption: "Biome map of North America",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Study the map. Pick the best answer:",
+              text: "Which biome is missing from California on this map?",
+              choices: ["jungle", "desert", "forest", "mountain"],
+              answer: "jungle",
+              explain: "Desert, forest, and mountain appear in/near California — jungle does not.",
+              figure: "biome-na",
+              figureCaption: "Biome map of North America",
+            },
+          ],
+        },
+        {
+          id: "w9-assess-river-landform",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Study the image. Pick the best answer:",
+              text: "What landform is the river flowing through?",
+              choices: ["mountain", "peninsula", "volcano", "valley"],
+              answer: "valley",
+              explain: "The river is flowing through a valley — low land between higher land.",
+              figure: "valley-river",
+              figureCaption: "River between higher land",
+            },
+            {
+              difficulty: "medium",
+              type: "mc",
+              prompt: "Study the image. Pick the best answer:",
+              text: "What landform is the river flowing through?",
+              choices: ["mountain", "peninsula", "volcano", "valley"],
+              answer: "valley",
+              explain: "A valley is low land where a river often flows.",
+              figure: "valley-river",
+              figureCaption: "River between higher land",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Study the image. Pick the best answer:",
+              text: "The river in the picture is most clearly flowing through a __________.",
+              choices: ["valley", "peninsula", "volcano crater only", "desert dune only"],
+              answer: "valley",
+              explain: "The low corridor between higher land is a valley.",
+              figure: "valley-river",
+              figureCaption: "River between higher land",
+            },
+          ],
+        },
+        {
+          id: "w9-assess-mountain-life",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Where on a mountain will the most plants and animals live?",
+              choices: ["peak", "shoulder"],
+              answer: "shoulder",
+              explain: "Lower/shoulder areas are warmer with more plants and animal food/shelter.",
+            },
+            {
+              difficulty: "medium",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Where on a mountain will the most plants and animals live?",
+              choices: ["peak", "shoulder"],
+              answer: "shoulder",
+              explain: "The shoulder (lower slopes) supports more life than the cold peak.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Why do more plants and animals live on a mountain’s shoulder than on its peak?",
+              choices: [
+                "The shoulder is warmer with more plant food and shelter",
+                "The peak is always hotter than the shoulder",
+                "Animals can only live on sharp peaks",
+                "Shoulders have no soil or water",
+              ],
+              answer: "The shoulder is warmer with more plant food and shelter",
+              explain: "Lower slopes are warmer, so plant and animal life increases.",
+            },
+          ],
+        },
+        {
+          id: "w9-assess-creates-valleys",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "What creates valleys?",
+              choices: ["drought", "earthquake", "river", "wildfire"],
+              answer: "river",
+              explain: "Rivers or streams often create valleys.",
+            },
+            {
+              difficulty: "medium",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "What creates valleys?",
+              choices: ["drought", "earthquake", "river", "wildfire"],
+              answer: "river",
+              explain: "Moving river water can carve a valley over time.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Valleys are often created by a __________ cutting through the land.",
+              choices: ["river", "wildfire", "drought alone", "map border"],
+              answer: "river",
+              explain: "Rivers and streams commonly form valleys.",
+            },
+          ],
+        },
+        {
+          id: "w9-assess-central-valley-map",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Study the map. Pick the best answer:",
+              text: "What physical feature surrounds the Central Valley?",
+              choices: ["coast", "desert", "mountains", "ocean"],
+              answer: "mountains",
+              explain: "Mountains surround California’s Central Valley.",
+              figure: "cali-regions",
+              figureCaption: "California regions · coast, valley, mountains, desert",
+            },
+            {
+              difficulty: "medium",
+              type: "mc",
+              prompt: "Study the map. Pick the best answer:",
+              text: "What physical feature surrounds the Central Valley?",
+              choices: ["coast", "desert", "mountains", "ocean"],
+              answer: "mountains",
+              explain: "On the map, mountains wrap around the Central Valley.",
+              figure: "cali-regions",
+              figureCaption: "California regions · coast, valley, mountains, desert",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Study the map. Pick the best answer:",
+              text: "Looking at the map, the Central Valley is mainly surrounded by __________.",
+              choices: ["mountains", "only ocean water", "only desert sand", "only city borders"],
+              answer: "mountains",
+              explain: "The mountain region surrounds the Central Valley.",
+              figure: "cali-regions",
+              figureCaption: "California regions · coast, valley, mountains, desert",
+            },
+          ],
+        },
+        {
+          id: "w9-assess-form-slowly",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "fill",
+              prompt: "Tap the best word:",
+              text: "Mountains form __________ over time.",
+              choices: ["equally", "slowly", "poorly", "quickly"],
+              answer: "slowly",
+              explain: "Mountains take millions of years — they form slowly.",
+            },
+            {
+              difficulty: "medium",
+              type: "fill",
+              prompt: "Tap the best word:",
+              text: "Mountains form __________ over time.",
+              choices: ["equally", "slowly", "poorly", "quickly"],
+              answer: "slowly",
+              explain: "Mountain building is a slow process.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Which word best completes: “Mountains form ______ over time”?",
+              choices: ["slowly", "quickly", "overnight only", "equally every hour"],
+              answer: "slowly",
+              explain: "Mountains form slowly over millions of years.",
+            },
+          ],
+        },
+        {
+          id: "w9-assess-valley-not-cold",
+          variants: [
+            {
+              difficulty: "easy",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Why may mountain valleys not be as cold as the mountains surrounding them?",
+              choices: [
+                "Valleys are lower, so they are often warmer",
+                "Valleys are always higher than peaks",
+                "Valleys have no air",
+                "Valleys are always covered in glaciers",
+              ],
+              answer: "Valleys are lower, so they are often warmer",
+              explain: "Lower land is usually warmer than high mountain peaks.",
+            },
+            {
+              difficulty: "medium",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Why may mountain valleys not be as cold as the mountains surrounding them?",
+              choices: [
+                "Valleys sit lower and can have milder weather",
+                "Valleys are farther from the sun always",
+                "Mountains never have cold air",
+                "Valleys are made only of ocean water",
+              ],
+              answer: "Valleys sit lower and can have milder weather",
+              explain: "Being lower and sheltered can keep valleys milder than peaks.",
+            },
+            {
+              difficulty: "hard",
+              type: "mc",
+              prompt: "Pick the best answer:",
+              text: "Mountain valleys are often less cold than nearby peaks because __________.",
+              choices: [
+                "they are at a lower elevation with milder conditions",
+                "they are always taller than the peaks",
+                "cold air cannot exist near any river",
+                "valleys have no plants or animals ever",
+              ],
+              answer: "they are at a lower elevation with milder conditions",
+              explain: "Lower elevation usually means warmer, milder conditions than high peaks.",
+            },
+          ],
+        },
       ],
     },
     10: {
@@ -8000,6 +8300,80 @@
     return ssSession.questions[ssSession.index] || null;
   }
 
+  function ssFigureHtml(kind) {
+    if (kind === "cali-regions") {
+      return `
+        <svg viewBox="0 0 320 220" role="img" aria-label="California regions map">
+          <rect x="8" y="8" width="304" height="204" rx="10" fill="#eef5ff" stroke="#1a1f36" stroke-width="3"/>
+          <path d="M70 30 L95 55 L110 120 L95 190 L70 200 L55 150 Z" fill="#7ec8e3" stroke="#1a1f36" stroke-width="2"/>
+          <path d="M100 40 L150 35 L175 90 L165 180 L115 185 L105 100 Z" fill="#8fbf6a" stroke="#1a1f36" stroke-width="2"/>
+          <path d="M160 30 L210 28 L230 70 L215 150 L175 160 L165 80 Z" fill="#c4a574" stroke="#1a1f36" stroke-width="2"/>
+          <path d="M205 40 L255 50 L270 120 L250 185 L215 170 L200 90 Z" fill="#e8c547" stroke="#1a1f36" stroke-width="2"/>
+          <text x="62" y="118" font-size="11" font-weight="800" fill="#1a1f36">Coast</text>
+          <text x="118" y="110" font-size="11" font-weight="800" fill="#1a1f36">Valley</text>
+          <text x="175" y="100" font-size="11" font-weight="800" fill="#1a1f36">Mtn</text>
+          <text x="220" y="115" font-size="11" font-weight="800" fill="#1a1f36">Desert</text>
+        </svg>
+        <div class="ss-legend" aria-hidden="true">
+          <span><i class="ss-swatch" style="background:#7ec8e3"></i>Central Coast</span>
+          <span><i class="ss-swatch" style="background:#8fbf6a"></i>Central Valley</span>
+          <span><i class="ss-swatch" style="background:#c4a574"></i>Mountains</span>
+          <span><i class="ss-swatch" style="background:#e8c547"></i>Desert</span>
+        </div>`;
+    }
+    if (kind === "biome-na") {
+      return `
+        <svg viewBox="0 0 320 220" role="img" aria-label="Biome map of North America">
+          <rect x="8" y="8" width="304" height="204" rx="10" fill="#f7fbff" stroke="#1a1f36" stroke-width="3"/>
+          <path d="M90 40 L150 35 L200 55 L230 100 L210 160 L150 180 L100 150 L80 100 Z" fill="#d9e7ff" stroke="#1a1f36" stroke-width="2"/>
+          <rect x="115" y="70" width="55" height="40" fill="#6fbf73" stroke="#1a1f36" stroke-width="1.5"/>
+          <rect x="170" y="85" width="40" height="35" fill="#e2c15a" stroke="#1a1f36" stroke-width="1.5"/>
+          <rect x="130" y="118" width="50" height="30" fill="#c4a574" stroke="#1a1f36" stroke-width="1.5"/>
+          <rect x="95" y="95" width="28" height="45" fill="#7ec8e3" stroke="#1a1f36" stroke-width="1.5"/>
+          <text x="20" y="30" font-size="12" font-weight="800" fill="#1a1f36">BIOME MAP</text>
+          <text x="20" y="46" font-size="10" font-weight="700" fill="#5a6478">North America</text>
+        </svg>
+        <div class="ss-legend" aria-hidden="true">
+          <span><i class="ss-swatch" style="background:#6fbf73"></i>Forest</span>
+          <span><i class="ss-swatch" style="background:#e2c15a"></i>Desert</span>
+          <span><i class="ss-swatch" style="background:#c4a574"></i>Mountain</span>
+          <span><i class="ss-swatch" style="background:#7ec8e3"></i>Marine</span>
+        </div>`;
+    }
+    if (kind === "valley-river") {
+      return `
+        <svg viewBox="0 0 320 200" role="img" aria-label="River flowing through a valley">
+          <rect x="8" y="8" width="304" height="184" rx="10" fill="#eaf4ff" stroke="#1a1f36" stroke-width="3"/>
+          <path d="M20 160 L90 70 L130 110 L170 50 L220 105 L270 45 L310 150 L310 190 L20 190 Z" fill="#8fbf6a" stroke="#1a1f36" stroke-width="2"/>
+          <path d="M20 170 Q90 145 140 150 T220 155 T310 165 L310 190 L20 190 Z" fill="#4ea1d9" stroke="#1a1f36" stroke-width="2"/>
+          <text x="140" y="178" font-size="12" font-weight="800" fill="#ffffff">river</text>
+          <text x="125" y="95" font-size="12" font-weight="800" fill="#1a1f36">valley</text>
+        </svg>`;
+    }
+    return "";
+  }
+
+  function renderSsFigure(q) {
+    const fig = $("ss-figure");
+    const body = $("ss-figure-body");
+    const cap = $("ss-figure-cap");
+    if (!fig || !body) return;
+    const kind = q?.figure || q?.figureKind || "";
+    const html = q?.figureHtml || (kind ? ssFigureHtml(kind) : "");
+    if (!html) {
+      fig.hidden = true;
+      body.innerHTML = "";
+      if (cap) cap.textContent = "";
+      return;
+    }
+    body.innerHTML = html;
+    if (cap) {
+      cap.textContent = q.figureCaption || "";
+      cap.hidden = !q.figureCaption;
+    }
+    fig.hidden = false;
+  }
+
   function renderSocialQuestion() {
     const q = currentSsQuestion();
     if (!q || !ssSession) return;
@@ -8018,6 +8392,7 @@
       goal.textContent = `Goal: 90%+ = 5 Roblox points · ${ssDiffLabel(ssSession.difficulty)}`;
     }
     $("ss-question-text").textContent = q.text;
+    renderSsFigure(q);
     $("ss-prompt").textContent = `${q.prompt || ""} · 2 tries`;
     $("ss-feedback").textContent = "";
     $("ss-feedback").className = "feedback";

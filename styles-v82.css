@@ -1693,6 +1693,63 @@ body.keyboard-only-answer #btn-keyboard {
   font-size: 0.95rem;
 }
 
+.ss-figure {
+  margin: 0.15rem 0 0.85rem;
+  padding: 0.65rem;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #f4f7fb;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.ss-figure[hidden] {
+  display: none !important;
+}
+
+.ss-figure-body {
+  width: 100%;
+}
+
+.ss-figure-body svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ss-figure-cap {
+  margin: 0.45rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #5a6478;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.ss-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem 0.55rem;
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.ss-legend span {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ss-swatch {
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+
 .ss-choices {
   display: grid;
   gap: 0.55rem;
