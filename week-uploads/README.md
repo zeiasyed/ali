@@ -18,4 +18,4 @@ Drop weekly assignments here so Cursor can build Math or Social Studies courses.
 
 ## Quiz images (Week 9+)
 
-For each new SS week, extract maps/photos from the PDF into `assets/ss/` (e.g. `w12-….jpg`), register them in `SS_FIGURE_IMAGES`, and add quiz banks with `figure` + `figureCaption` so “Study the map/image” questions appear like Week 9–11.
+For each new SS week, extract **1–2** maps/photos from the PDF into `assets/ss/`, register them in `SS_FIGURE_IMAGES`, and attach `figure` + `figureCaption` to a couple of **existing** quiz bank variants. Do **not** add a whole extra set of image-only banks.
