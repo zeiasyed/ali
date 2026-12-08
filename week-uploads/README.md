@@ -15,3 +15,7 @@ Drop weekly assignments here so Cursor can build Math or Social Studies courses.
 
 - `inbox/` — uploaded source files (PDF / images / Word)
 - `status.json` — build progress (`phase`, `progress`, `message`)
+
+## Quiz images (Week 9+)
+
+For each new SS week, extract maps/photos from the PDF into `assets/ss/` (e.g. `w12-….jpg`), register them in `SS_FIGURE_IMAGES`, and add quiz banks with `figure` + `figureCaption` so “Study the map/image” questions appear like Week 9–11.
