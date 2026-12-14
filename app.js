@@ -8510,7 +8510,24 @@
     });
   }
 
-  const SS_MAX_TRIES = 2;
+  /** Re-ask a missed SS item a few questions later (not the very next one). */
+  function scheduleSsRetry(q) {
+    if (!ssSession || !q) return;
+    const marker = q._retryOf || q.text || q.id || "";
+    if (!marker) return;
+    const already = ssSession.questions.filter((item) => item._retryOf === marker).length;
+    if (already >= 2) return;
+    const clone =
+      typeof structuredClone === "function" ? structuredClone(q) : JSON.parse(JSON.stringify(q));
+    clone._retry = true;
+    clone._retryOf = marker;
+    if (Array.isArray(clone.choices) && clone.choices.length > 1) {
+      shuffleInPlace(clone.choices);
+    }
+    const gap = retryGap(RETRY_GAP_MIN, RETRY_GAP_MAX);
+    const at = Math.min(ssSession.questions.length, ssSession.index + gap);
+    ssSession.questions.splice(at, 0, clone);
+  }
 
   function revealSocialAnswer(wrongBtn) {
     const q = currentSsQuestion();
@@ -8552,7 +8569,6 @@
     const q = currentSsQuestion();
     const ok = choice === q.answer;
     ssSession.attemptsOnCurrent += 1;
-    const triesLeft = SS_MAX_TRIES - ssSession.attemptsOnCurrent;
 
     await unlockAudio();
 
@@ -8576,26 +8592,7 @@
       $("ss-score").textContent = String(ssSession.correct);
       state.stars += 1;
       saveState();
-      // Second-try success still needs another look soon
-      if (ssSession.attemptsOnCurrent > 1) {
-        const marker = q.text;
-        const already = ssSession.questions.filter((item) => item._retryOf === marker).length;
-        if (already < 2) {
-          const clone =
-            typeof structuredClone === "function"
-              ? structuredClone(q)
-              : JSON.parse(JSON.stringify(q));
-          clone._retry = true;
-          clone._retryOf = marker;
-          const gap = retryGap(1, 2);
-          const at = Math.min(ssSession.questions.length, ssSession.index + gap);
-          ssSession.questions.splice(at, 0, clone);
-        }
-      }
-      $("ss-feedback").innerHTML =
-        ssSession.attemptsOnCurrent === 1
-          ? `<strong>Yes!</strong> ${q.explain}`
-          : `<strong>You got it!</strong> ${q.explain}`;
+      $("ss-feedback").innerHTML = `<strong>Yes!</strong> ${q.explain}`;
       $("ss-feedback").className = "feedback right ss-feedback-banner";
       await playCorrectSound();
       const nextBtn = $("btn-ss-next");
@@ -8603,18 +8600,7 @@
       return;
     }
 
-    // Attempt 1 of 2: do NOT reveal — try again
-    if (triesLeft > 0) {
-      btn.disabled = true;
-      btn.classList.add("wrong");
-      $("ss-feedback").innerHTML =
-        `<strong>Not quite.</strong> Try again! (${triesLeft} ${triesLeft === 1 ? "try" : "tries"} left)`;
-      $("ss-feedback").className = "feedback wrong ss-feedback-banner";
-      await playWrongSound();
-      return;
-    }
-
-    // After 2 misses: reveal the right answer clearly, then bring it back soon
+    // Wrong: reveal, move on, and re-ask later (not immediately)
     ssSession.answered = true;
     revealSocialAnswer(btn);
     if (!ssSession.misses.some((m) => m.text === q.text)) {
@@ -8625,17 +8611,7 @@
         explain: q.explain,
       });
     }
-    const marker = q.text;
-    const already = ssSession.questions.filter((item) => item._retryOf === marker).length;
-    if (already < 2) {
-      const clone =
-        typeof structuredClone === "function" ? structuredClone(q) : JSON.parse(JSON.stringify(q));
-      clone._retry = true;
-      clone._retryOf = marker;
-      const gap = retryGap(1, 2);
-      const at = Math.min(ssSession.questions.length, ssSession.index + gap);
-      ssSession.questions.splice(at, 0, clone);
-    }
+    scheduleSsRetry(q);
     $("ss-feedback").innerHTML =
       `<strong>Right answer → ${q.answer}</strong><br>${q.explain}<br><em>We’ll ask this one again soon!</em>`;
     $("ss-feedback").className = "feedback ss-feedback-reveal";
@@ -9848,7 +9824,7 @@
     card.classList.remove("shake");
     void card.offsetWidth;
     card.classList.add("shake");
-    $("feedback").textContent = "Time’s up!";
+    $("feedback").textContent = "Time’s up — we’ll try this one again soon!";
     $("feedback").className = "feedback wrong";
     $("hero-cheer").textContent = "Faster next time!";
     $("answer").value = "";
@@ -9861,12 +9837,15 @@
     fact.correctStreak = 0;
     fact.wrongs += 1;
     fact.mastered = false;
-    scheduleMathRetry(retryGap());
+    scheduleMathRetry(retryGap(RETRY_GAP_MIN, RETRY_GAP_MAX));
     state.totalAttempts += 1;
     saveState();
 
+    session.waitingNext = true;
     window.setTimeout(() => {
-      if (session && !session.ended) nextQuestion();
+      if (!session || session.ended || !session.waitingNext) return;
+      session.waitingNext = false;
+      nextQuestion();
     }, 650);
   }
 
@@ -10022,19 +10001,8 @@
     void card.offsetWidth;
     card.classList.add("shake");
 
-    const canOfferHelp =
-      session.operation === "long-div" &&
-      session.attemptsOnCurrent >= 2 &&
-      !session.workShown;
-
-    if (canOfferHelp) {
-      $("feedback").textContent = "Not yet — try again, or show the work & answer.";
-      $("hero-cheer").textContent = "It’s okay — peek at the steps!";
-      offerShowWork();
-    } else {
-      $("feedback").textContent = "Not yet — try again!";
-      $("hero-cheer").textContent = "Shake it off. Stay on this one!";
-    }
+    $("feedback").textContent = "Not yet — we’ll try this one again soon!";
+    $("hero-cheer").textContent = "Shake it off — next problem!";
     $("feedback").className = "feedback wrong";
 
     state.streak = 0;
@@ -10046,20 +10014,26 @@
       fact.correctStreak = 0;
       fact.wrongs += 1;
       fact.mastered = false;
-      // After he eventually gets it right, bring it back later in the mix
-      scheduleMathRetry(retryGap(RETRY_GAP_MIN, RETRY_GAP_MAX));
     } else {
       fact.weight = Math.min(24, fact.weight + 2);
-      scheduleMathRetry(retryGap(RETRY_GAP_MIN, RETRY_GAP_MAX));
     }
+    // Re-ask later in the round — not the next question
+    scheduleMathRetry(retryGap(RETRY_GAP_MIN, RETRY_GAP_MAX));
     state.totalAttempts += 1;
     saveState();
 
-    // Stay on this question until he gets it right
-    session.accepting = true;
-    maybeAutoListen();
-    if (session.perQuestionTimer) startQuestionTimer();
-    focusAnswer();
+    // Move on; missed problem returns after a few questions
+    session.accepting = false;
+    session.waitingNext = true;
+    setPowLabel("POW!");
+    const powBtn = $("btn-pow");
+    if (powBtn) powBtn.disabled = true;
+    window.setTimeout(() => {
+      if (!session || session.ended || !session.waitingNext) return;
+      session.waitingNext = false;
+      if (powBtn) powBtn.disabled = false;
+      nextQuestion();
+    }, session.perQuestionTimer ? 550 : 800);
   }
 
   function onCorrect() {
@@ -10412,8 +10386,8 @@
       <div class="parent-card">
         <h3>How mastery works</h3>
         <p style="margin:0;font-weight:700;color:var(--muted)">
-          Missed problems come back again soon until mastered (${MASTERY_STREAK} correct in a row).
-          Wrong answers must be retried until correct (no hint).
+          Missed problems come back a few questions later (not right away) until mastered
+          (${MASTERY_STREAK} correct in a row). Same for Social Studies quiz misses.
         </p>
       </div>
     `;
