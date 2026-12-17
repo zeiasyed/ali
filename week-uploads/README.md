@@ -1,6 +1,6 @@
 # Week uploads
 
-Drop weekly learning here so Cursor can build the **course (Learn)** and **exam/quiz** for that subject.
+Drop weekly learning here to build the **course (Learn)** and **exam/quiz** for that subject.
 
 ## How to use
 
@@ -8,8 +8,14 @@ Drop weekly learning here so Cursor can build the **course (Learn)** and **exam/
 2. Tap **Upload this week’s learning**.
 3. Pick a PDF, photo, or Word file whose name includes the week (e.g. `Week_4.pdf`, `Newsletter_number_10.pdf`).
 4. When asked, choose **this `week-uploads` folder** (once). The file is saved under `inbox/`.
-5. Cursor opens with a build prompt — press **Send** / confirm.
-6. The app shows a progress bar while `status.json` updates, then **Ready**.
+5. The app shows **Uploaded**. When the course is built, it shows **Course complete**.
+
+## Status (`status.json`)
+
+| phase | App shows |
+| --- | --- |
+| `uploaded` | Uploaded · {Subject} Week N |
+| `ready` / `complete` | Course complete · {Subject} Week N |
 
 ## What gets built
 

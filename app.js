@@ -8947,76 +8947,32 @@
       if (!status) return;
       const phase = String(status.phase || "");
       const progress = Number(status.progress);
-      const message = status.message || "";
-      if (phase === "ready" || progress >= 100) {
-        setWeekUploadProgress(100, message || `Week ${weekUpload.week} ready`, true);
+      if (phase === "ready" || phase === "complete" || progress >= 100) {
+        const label = subjectLabelForUpload(weekUpload.subject);
+        setWeekUploadProgress(
+          100,
+          status.message || `Course complete · ${label} Week ${weekUpload.week}`,
+          true
+        );
         stopWeekUploadPoll();
         return;
       }
-      if (phase === "building" || phase === "uploaded" || phase === "reading") {
+      if (phase === "uploaded") {
+        const label = subjectLabelForUpload(status.subject || weekUpload.subject);
+        const week = status.week || weekUpload.week;
         setWeekUploadProgress(
-          Number.isFinite(progress) ? progress : 15,
-          message || `Building Week ${weekUpload.week}…`
+          Number.isFinite(progress) ? progress : 40,
+          status.message || `Uploaded · ${label} Week ${week}`
+        );
+        return;
+      }
+      if (phase === "building" || phase === "reading") {
+        setWeekUploadProgress(
+          Number.isFinite(progress) ? progress : 60,
+          status.message || `Building Week ${weekUpload.week}…`
         );
       }
     }, 2000);
-  }
-
-  function buildCursorWeekPrompt(subject, week, fileName) {
-    const pathHint = `week-uploads/${fileName}`;
-    const statusTail =
-      `While building, update week-uploads/status.json with phase (reading|building|ready), progress 0–100, and message. ` +
-      `When live, set phase to "ready", progress 100, message "Week ${week} ready".`;
-    const deployTail =
-      `Deploy (copy app.js → latest app-vN.js, bump index/go version, commit, push). `;
-
-    if (subject === "math") {
-      return (
-        `Build Math Week ${week} for the Ali Ayaan app from the uploaded file at ${pathHint}. ` +
-        `Read the PDF, photos, or Word doc. Add practice content matching existing math patterns in app.js. ` +
-        deployTail +
-        statusTail
-      );
-    }
-    if (subject === "arabic") {
-      return (
-        `Build Arabic Week ${week} for the Ali Ayaan app from the uploaded file at ${pathHint}. ` +
-        `Read the PDF, photos, or Word homework sheet. Extract ONLY the highlighted / target vocabulary (Arabic + English + a simple emoji when clear). ` +
-        `Add AR_WEEK_CATALOG[${week}] like weeks 2–3 with unitAr, title, and words[]. ` +
-        `Add a Week ${week} card on the Arabic hub in index.html and go.html with Learn + Quiz Easy + Quiz Medium buttons (data-ar-week="${week}"). ` +
-        `Learn = course (English first, reveal Arabic). Quiz/exam = write Arabic from English (Easy shows model Arabic; Medium hides it). ` +
-        deployTail +
-        statusTail
-      );
-    }
-    return (
-      `Build Social Studies Week ${week} for the Ali Ayaan app from the uploaded file at ${pathHint}. ` +
-      `Read the PDF, photos, or Word doc (Studies Weekly student edition). ` +
-      `Add SS_CATALOG week ${week} with lessons + quiz banks like weeks 9–11, add the week card on the SS hub. ` +
-      `Mix in only a couple Study-the-map/image variants on existing banks (do not add a large set of image-only banks). Extract 1–2 maps/photos from the PDF into assets/ss/ and register in SS_FIGURE_IMAGES. ` +
-      deployTail +
-      statusTail
-    );
-  }
-
-  function openCursorBuildPrompt(subject, week, fileName) {
-    const text = buildCursorWeekPrompt(subject, week, fileName);
-    const url = new URL("cursor://anysphere.cursor-deeplink/prompt");
-    url.searchParams.set("text", text);
-    url.searchParams.set("mode", "agent");
-    try {
-      window.location.href = url.toString();
-    } catch {
-      /* ignore */
-    }
-    // Fallback web link if protocol is blocked
-    setTimeout(() => {
-      const web = new URL("https://cursor.com/link/prompt");
-      web.searchParams.set("text", text);
-      // only used if user still needs it — keep as data attribute
-      const status = $("week-upload-status");
-      if (status) status.dataset.cursorLink = web.toString();
-    }, 0);
   }
 
   function downloadFallback(file, safeName) {
@@ -9051,12 +9007,12 @@
     weekUpload.week = week;
     weekUpload.fileName = file.name;
     const label = subjectLabelForUpload(subject);
-    setWeekUploadProgress(8, `Uploaded · ${label} Week ${week}`, false);
+    const uploadedMsg = `Uploaded · ${label} Week ${week}`;
+    setWeekUploadProgress(20, uploadedMsg, false);
 
     const safeName = file.name.replace(/[^\w.\- ()]/g, "_");
     let savedToFolder = false;
     try {
-      setWeekUploadProgress(12, `Saving Week ${week}…`, false);
       const dir = await ensureWeekUploadsDir();
       if (dir) {
         const inbox = await dir.getDirectoryHandle("inbox", { create: true });
@@ -9067,15 +9023,15 @@
         weekUpload.fileName = `inbox/${safeName}`;
         await writeUploadStatus(dir, {
           phase: "uploaded",
-          progress: 15,
+          progress: 40,
           subject,
           week,
           file: weekUpload.fileName,
-          message: `Uploaded · ${label} Week ${week}. Opening Cursor…`,
+          message: uploadedMsg,
           updatedAt: new Date().toISOString(),
         });
         savedToFolder = true;
-        setWeekUploadProgress(20, `Uploaded · ${label} Week ${week}. Opening Cursor…`, false);
+        setWeekUploadProgress(40, uploadedMsg, false);
         startWeekUploadPoll(dir);
       }
     } catch (err) {
@@ -9085,18 +9041,11 @@
     if (!savedToFolder) {
       downloadFallback(file, safeName);
       setWeekUploadProgress(
-        20,
-        `Uploaded Week ${week} (saved to Downloads). Opening Cursor — pick the week-uploads folder next time for live progress.`,
+        40,
+        `${uploadedMsg} (saved to Downloads — pick the week-uploads folder next time for live status)`,
         false
       );
     }
-
-    openCursorBuildPrompt(subject, week, weekUpload.fileName);
-    setWeekUploadProgress(
-      25,
-      `Building ${label} Week ${week}… Confirm the prompt in Cursor.`,
-      false
-    );
   }
 
   function beginWeekUpload(subject) {
@@ -9104,8 +9053,9 @@
     const input = $("week-upload-input");
     if (!input) return;
     setWeekUploadProgress(0, "Choose a PDF, photo, or Word file.", false);
-    const readyEl = $("week-upload-ready");
-    if (readyEl) readyEl.hidden = true;
+    [$("week-upload-ready"), $("parent-week-upload-ready")].forEach((readyEl) => {
+      if (readyEl) readyEl.hidden = true;
+    });
     input.value = "";
     input.click();
   }
