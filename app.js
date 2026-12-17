@@ -3539,6 +3539,29 @@
         { ar: "أكون", en: "I am", emoji: "🧍" },
       ],
     },
+    5: {
+      week: 5,
+      unitAr: "طعامي الصحي",
+      title: "My Healthy Food · Week 5",
+      words: [
+        { ar: "أبدأ", en: "I start", emoji: "▶️" },
+        { ar: "أنظف", en: "I clean", emoji: "🧹" },
+        { ar: "السَّاخن", en: "the hot", emoji: "♨️" },
+        { ar: "أمام", en: "in front", emoji: "➡️" },
+        { ar: "أثناء", en: "during", emoji: "⏱️" },
+        { ar: "بعد", en: "after", emoji: "⏭️" },
+        { ar: "قبل", en: "before", emoji: "⏮️" },
+        { ar: "آداب الطعام", en: "table manners", emoji: "🍽️" },
+        { ar: "أمضغ", en: "I chew", emoji: "😋" },
+        { ar: "أنفخ", en: "I blow", emoji: "🌬️" },
+        { ar: "أملأ", en: "I fill", emoji: "🥛" },
+        { ar: "أتكلم", en: "I speak", emoji: "🗣️" },
+        { ar: "أرمي", en: "I throw", emoji: "🗑️" },
+        { ar: "أغسل", en: "I wash", emoji: "🧼" },
+        { ar: "أقول", en: "I say", emoji: "💬" },
+        { ar: "أجلس", en: "I sit", emoji: "🪑" },
+      ],
+    },
   };
 
   let arSession = null;
@@ -8747,6 +8770,7 @@
     if ($("subject")) $("subject").value = "math";
     syncSubjectUI();
     updateHeroAvatar();
+    refreshUploadStatusFromCatalog();
   }
 
   function setSetupVisible(el, visible) {
@@ -8785,8 +8809,9 @@
     if (isMath) syncOperationUI();
   }
 
-  /* ── Upload Week’s Work → save file + ask Cursor to build ── */
-  const WEEK_UPLOAD_DB = "ali-week-upload-v1";
+  /* ── Upload this week’s learning → Uploaded → Course complete ── */
+  const WEEK_UPLOAD_DB = "ali-week-upload-v2";
+  const WEEK_UPLOAD_META_KEY = "ali-ayaan-week-upload-meta-v1";
   const weekUpload = {
     active: false,
     subject: "social",
@@ -8816,11 +8841,45 @@
     return null;
   }
 
+  function inferSubjectFromFileName(name, fallback) {
+    const base = String(name || "").toLowerCase();
+    if (/arabic|عربي|عربى/.test(base)) return "arabic";
+    if (/newsletter|studies\s*weekly|social|\bss\b/.test(base)) return "social";
+    if (/math|division|multiply|fraction/.test(base)) return "math";
+    return fallback || "social";
+  }
+
   function subjectLabelForUpload(subject) {
     if (subject === "math") return "Math";
     if (subject === "arabic") return "Arabic";
     if (subject === "english") return "English";
     return "Social Studies";
+  }
+
+  function isWeekCourseBuilt(subject, week) {
+    const w = Number(week);
+    if (!Number.isFinite(w)) return false;
+    if (subject === "arabic") return !!AR_WEEK_CATALOG[w];
+    if (subject === "social") return !!SS_CATALOG[w];
+    if (subject === "math") return false;
+    return false;
+  }
+
+  function saveWeekUploadMeta(meta) {
+    try {
+      localStorage.setItem(WEEK_UPLOAD_META_KEY, JSON.stringify(meta));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function loadWeekUploadMeta() {
+    try {
+      const raw = localStorage.getItem(WEEK_UPLOAD_META_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
   }
 
   function setWeekUploadProgress(pct, message, ready) {
@@ -8830,9 +8889,11 @@
     const readyEls = [$("week-upload-ready"), $("parent-week-upload-ready")].filter(Boolean);
     panels.forEach((panel) => setSetupVisible(panel, true));
     weekUpload.active = true;
-    if (message) statuses.forEach((el) => {
-      el.textContent = message;
-    });
+    if (message) {
+      statuses.forEach((el) => {
+        el.textContent = message;
+      });
+    }
     const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
     fills.forEach((fill) => {
       fill.style.width = `${clamped}%`;
@@ -8843,16 +8904,68 @@
     });
   }
 
+  function showUploadedStatus(subject, week) {
+    const label = subjectLabelForUpload(subject);
+    setWeekUploadProgress(45, `Uploaded · ${label} Week ${week}`, false);
+  }
+
+  function showCourseCompleteStatus(subject, week) {
+    const label = subjectLabelForUpload(subject);
+    setWeekUploadProgress(100, `Course complete · ${label} Week ${week}`, true);
+  }
+
+  function refreshUploadStatusFromCatalog() {
+    let meta = loadWeekUploadMeta();
+    if (!meta?.week || !meta?.subject) return;
+    // Recover mis-tagged uploads (e.g. Arabic homework while Social was selected)
+    const inferred = inferSubjectFromFileName(meta.fileName || "", meta.subject);
+    if (inferred !== meta.subject && isWeekCourseBuilt(inferred, meta.week)) {
+      meta = { ...meta, subject: inferred };
+      saveWeekUploadMeta(meta);
+    }
+    weekUpload.subject = meta.subject;
+    weekUpload.week = meta.week;
+    weekUpload.fileName = meta.fileName || "";
+    weekUpload.active = true;
+    if (meta.phase === "complete" || isWeekCourseBuilt(meta.subject, meta.week)) {
+      showCourseCompleteStatus(meta.subject, meta.week);
+      if (meta.phase !== "complete") {
+        saveWeekUploadMeta({ ...meta, phase: "complete", progress: 100 });
+      }
+      return;
+    }
+    showUploadedStatus(meta.subject, meta.week);
+  }
+
   async function idbOpenWeekUpload() {
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open(WEEK_UPLOAD_DB, 1);
+      const req = indexedDB.open(WEEK_UPLOAD_DB, 2);
       req.onupgradeneeded = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains("handles")) db.createObjectStore("handles");
+        if (!db.objectStoreNames.contains("files")) db.createObjectStore("files");
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
+  }
+
+  async function saveWeekUploadBlob(meta, file) {
+    const db = await idbOpenWeekUpload();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("files", "readwrite");
+      tx.objectStore("files").put(
+        {
+          ...meta,
+          blob: file,
+          savedAt: new Date().toISOString(),
+        },
+        "latest"
+      );
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
   }
 
   async function saveDirHandle(handle) {
@@ -8882,38 +8995,39 @@
     }
   }
 
-  async function ensureWeekUploadsDir() {
+  /** Use a previously granted folder only — never block upload on a folder picker. */
+  async function tryWeekUploadsDir() {
     if (weekUpload.dirHandle) {
       try {
         const perm = await weekUpload.dirHandle.queryPermission({ mode: "readwrite" });
         if (perm === "granted") return weekUpload.dirHandle;
-        const next = await weekUpload.dirHandle.requestPermission({ mode: "readwrite" });
-        if (next === "granted") return weekUpload.dirHandle;
-      } catch {
-        /* fall through */
-      }
-    }
-    const saved = await loadDirHandle();
-    if (saved) {
-      try {
-        const perm = await saved.queryPermission({ mode: "readwrite" });
-        if (perm === "granted" || (await saved.requestPermission({ mode: "readwrite" })) === "granted") {
-          weekUpload.dirHandle = saved;
-          return saved;
+        if (perm === "prompt") {
+          const next = await weekUpload.dirHandle.requestPermission({ mode: "readwrite" });
+          if (next === "granted") return weekUpload.dirHandle;
         }
       } catch {
         /* fall through */
       }
     }
-    if (typeof window.showDirectoryPicker !== "function") return null;
-    const handle = await window.showDirectoryPicker({
-      id: "ali-week-uploads",
-      mode: "readwrite",
-      startIn: "documents",
-    });
-    weekUpload.dirHandle = handle;
-    await saveDirHandle(handle);
-    return handle;
+    const saved = await loadDirHandle();
+    if (!saved) return null;
+    try {
+      const perm = await saved.queryPermission({ mode: "readwrite" });
+      if (perm === "granted") {
+        weekUpload.dirHandle = saved;
+        return saved;
+      }
+      if (perm === "prompt") {
+        const next = await saved.requestPermission({ mode: "readwrite" });
+        if (next === "granted") {
+          weekUpload.dirHandle = saved;
+          return saved;
+        }
+      }
+    } catch {
+      /* ignore */
+    }
+    return null;
   }
 
   async function writeUploadStatus(dir, payload) {
@@ -8943,48 +9057,29 @@
   function startWeekUploadPoll(dir) {
     stopWeekUploadPoll();
     weekUpload.pollTimer = setInterval(async () => {
-      const status = await readUploadStatus(dir);
-      if (!status) return;
-      const phase = String(status.phase || "");
-      const progress = Number(status.progress);
-      if (phase === "ready" || phase === "complete" || progress >= 100) {
-        const label = subjectLabelForUpload(weekUpload.subject);
-        setWeekUploadProgress(
-          100,
-          status.message || `Course complete · ${label} Week ${weekUpload.week}`,
-          true
-        );
+      if (isWeekCourseBuilt(weekUpload.subject, weekUpload.week)) {
+        showCourseCompleteStatus(weekUpload.subject, weekUpload.week);
+        saveWeekUploadMeta({
+          subject: weekUpload.subject,
+          week: weekUpload.week,
+          fileName: weekUpload.fileName,
+          phase: "complete",
+          progress: 100,
+        });
         stopWeekUploadPoll();
         return;
       }
-      if (phase === "uploaded") {
-        const label = subjectLabelForUpload(status.subject || weekUpload.subject);
-        const week = status.week || weekUpload.week;
-        setWeekUploadProgress(
-          Number.isFinite(progress) ? progress : 40,
-          status.message || `Uploaded · ${label} Week ${week}`
-        );
-        return;
-      }
-      if (phase === "building" || phase === "reading") {
-        setWeekUploadProgress(
-          Number.isFinite(progress) ? progress : 60,
-          status.message || `Building Week ${weekUpload.week}…`
-        );
+      const status = await readUploadStatus(dir);
+      if (!status) return;
+      const phase = String(status.phase || "");
+      if (phase === "ready" || phase === "complete" || Number(status.progress) >= 100) {
+        showCourseCompleteStatus(status.subject || weekUpload.subject, status.week || weekUpload.week);
+        stopWeekUploadPoll();
       }
     }, 2000);
   }
 
-  function downloadFallback(file, safeName) {
-    const url = URL.createObjectURL(file);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = safeName;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-  }
-
-  async function handleWeekUploadFile(file, subject) {
+  async function handleWeekUploadFile(file, subjectHint) {
     if (!file) return;
     let week = parseWeekFromFileName(file.name);
     if (!week) {
@@ -9003,48 +9098,82 @@
       );
       return;
     }
+
+    const subject = inferSubjectFromFileName(file.name, subjectHint || getSubject() || "social");
     weekUpload.subject = subject;
     weekUpload.week = week;
     weekUpload.fileName = file.name;
-    const label = subjectLabelForUpload(subject);
-    const uploadedMsg = `Uploaded · ${label} Week ${week}`;
-    setWeekUploadProgress(20, uploadedMsg, false);
 
-    const safeName = file.name.replace(/[^\w.\- ()]/g, "_");
-    let savedToFolder = false;
+    const meta = {
+      subject,
+      week,
+      fileName: file.name,
+      phase: "uploaded",
+      progress: 45,
+      updatedAt: new Date().toISOString(),
+    };
+
     try {
-      const dir = await ensureWeekUploadsDir();
+      await saveWeekUploadBlob(meta, file);
+    } catch (err) {
+      console.warn("IndexedDB week upload save failed", err);
+      setWeekUploadProgress(0, "Upload failed — try again.", false);
+      return;
+    }
+
+    saveWeekUploadMeta(meta);
+    showUploadedStatus(subject, week);
+
+    // Optional: mirror into week-uploads folder if already permitted
+    try {
+      const dir = await tryWeekUploadsDir();
       if (dir) {
+        const safeName = file.name.replace(/[^\w.\- ()]/g, "_");
         const inbox = await dir.getDirectoryHandle("inbox", { create: true });
         const out = await inbox.getFileHandle(safeName, { create: true });
         const writable = await out.createWritable();
         await writable.write(file);
         await writable.close();
         weekUpload.fileName = `inbox/${safeName}`;
+        meta.fileName = weekUpload.fileName;
+        saveWeekUploadMeta(meta);
         await writeUploadStatus(dir, {
           phase: "uploaded",
-          progress: 40,
+          progress: 45,
           subject,
           week,
           file: weekUpload.fileName,
-          message: uploadedMsg,
+          message: `Uploaded · ${subjectLabelForUpload(subject)} Week ${week}`,
           updatedAt: new Date().toISOString(),
         });
-        savedToFolder = true;
-        setWeekUploadProgress(40, uploadedMsg, false);
         startWeekUploadPoll(dir);
       }
     } catch (err) {
-      console.warn("week upload folder save failed", err);
+      console.warn("optional week-uploads mirror failed", err);
     }
 
-    if (!savedToFolder) {
-      downloadFallback(file, safeName);
-      setWeekUploadProgress(
-        40,
-        `${uploadedMsg} (saved to Downloads — pick the week-uploads folder next time for live status)`,
-        false
-      );
+    // If this week is already in the app catalog, mark complete immediately
+    if (isWeekCourseBuilt(subject, week)) {
+      meta.phase = "complete";
+      meta.progress = 100;
+      saveWeekUploadMeta(meta);
+      showCourseCompleteStatus(subject, week);
+      try {
+        const dir = await tryWeekUploadsDir();
+        if (dir) {
+          await writeUploadStatus(dir, {
+            phase: "complete",
+            progress: 100,
+            subject,
+            week,
+            file: weekUpload.fileName,
+            message: `Course complete · ${subjectLabelForUpload(subject)} Week ${week}`,
+            updatedAt: new Date().toISOString(),
+          });
+        }
+      } catch {
+        /* ignore */
+      }
     }
   }
 
