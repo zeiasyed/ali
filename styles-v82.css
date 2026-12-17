@@ -903,6 +903,22 @@ body.keyboard-only-answer #btn-keyboard {
   color: var(--muted);
 }
 
+.parent-upload-card {
+  margin: 0 0 1rem;
+}
+
+.parent-upload-card label {
+  display: block;
+  margin: 0.65rem 0 0.85rem;
+  font-weight: 800;
+}
+
+.parent-upload-card select {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
 .week-upload-panel {
   margin: 0.75rem 0 0;
   padding: 0.85rem 1rem;

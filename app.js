@@ -8772,7 +8772,8 @@
     setSetupVisible($("subject-arabic"), isArabic);
     const uploadPanel = $("week-upload-panel");
     if (uploadPanel) {
-      setSetupVisible(uploadPanel, !!weekUpload.active && (isMath || isSocial));
+      const canUploadHere = isMath || isSocial || isArabic;
+      setSetupVisible(uploadPanel, !!weekUpload.active && canUploadHere);
     }
     const tag = $("home-tagline");
     if (tag) {
@@ -8816,23 +8817,30 @@
   }
 
   function subjectLabelForUpload(subject) {
-    return subject === "math" ? "Math" : "Social Studies";
+    if (subject === "math") return "Math";
+    if (subject === "arabic") return "Arabic";
+    if (subject === "english") return "English";
+    return "Social Studies";
   }
 
   function setWeekUploadProgress(pct, message, ready) {
-    const fill = $("week-upload-bar-fill");
-    const status = $("week-upload-status");
-    const readyEl = $("week-upload-ready");
-    const panel = $("week-upload-panel");
-    if (panel) setSetupVisible(panel, true);
+    const panels = [$("week-upload-panel"), $("parent-week-upload-panel")].filter(Boolean);
+    const fills = [$("week-upload-bar-fill"), $("parent-week-upload-bar-fill")].filter(Boolean);
+    const statuses = [$("week-upload-status"), $("parent-week-upload-status")].filter(Boolean);
+    const readyEls = [$("week-upload-ready"), $("parent-week-upload-ready")].filter(Boolean);
+    panels.forEach((panel) => setSetupVisible(panel, true));
     weekUpload.active = true;
-    if (status && message) status.textContent = message;
-    if (fill) {
-      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (message) statuses.forEach((el) => {
+      el.textContent = message;
+    });
+    const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+    fills.forEach((fill) => {
       fill.style.width = `${clamped}%`;
       fill.classList.toggle("is-ready", !!ready || clamped >= 100);
-    }
-    if (readyEl) readyEl.hidden = !ready;
+    });
+    readyEls.forEach((readyEl) => {
+      readyEl.hidden = !ready;
+    });
   }
 
   async function idbOpenWeekUpload() {
@@ -8955,15 +8963,30 @@
   }
 
   function buildCursorWeekPrompt(subject, week, fileName) {
-    const label = subjectLabelForUpload(subject);
     const pathHint = `week-uploads/${fileName}`;
+    const statusTail =
+      `While building, update week-uploads/status.json with phase (reading|building|ready), progress 0–100, and message. ` +
+      `When live, set phase to "ready", progress 100, message "Week ${week} ready".`;
+    const deployTail =
+      `Deploy (copy app.js → latest app-vN.js, bump index/go version, commit, push). `;
+
     if (subject === "math") {
       return (
         `Build Math Week ${week} for the Ali Ayaan app from the uploaded file at ${pathHint}. ` +
         `Read the PDF, photos, or Word doc. Add practice content matching existing math patterns in app.js. ` +
-        `Deploy (copy app.js → latest app-vN.js, bump index/go version, commit, push). ` +
-        `While building, update week-uploads/status.json with phase (reading|building|ready), progress 0–100, and message. ` +
-        `When live, set phase to "ready", progress 100, message "Week ${week} ready".`
+        deployTail +
+        statusTail
+      );
+    }
+    if (subject === "arabic") {
+      return (
+        `Build Arabic Week ${week} for the Ali Ayaan app from the uploaded file at ${pathHint}. ` +
+        `Read the PDF, photos, or Word homework sheet. Extract ONLY the highlighted / target vocabulary (Arabic + English + a simple emoji when clear). ` +
+        `Add AR_WEEK_CATALOG[${week}] like weeks 2–3 with unitAr, title, and words[]. ` +
+        `Add a Week ${week} card on the Arabic hub in index.html and go.html with Learn + Quiz Easy + Quiz Medium buttons (data-ar-week="${week}"). ` +
+        `Learn = course (English first, reveal Arabic). Quiz/exam = write Arabic from English (Easy shows model Arabic; Medium hides it). ` +
+        deployTail +
+        statusTail
       );
     }
     return (
@@ -8971,9 +8994,8 @@
       `Read the PDF, photos, or Word doc (Studies Weekly student edition). ` +
       `Add SS_CATALOG week ${week} with lessons + quiz banks like weeks 9–11, add the week card on the SS hub. ` +
       `Mix in only a couple Study-the-map/image variants on existing banks (do not add a large set of image-only banks). Extract 1–2 maps/photos from the PDF into assets/ss/ and register in SS_FIGURE_IMAGES. ` +
-      `Deploy (copy app.js → latest app-vN.js, bump index/go version, commit, push). ` +
-      `While building, update week-uploads/status.json with phase (reading|building|ready), progress 0–100, and message. ` +
-      `When live, set phase to "ready", progress 100, message "Week ${week} ready".`
+      deployTail +
+      statusTail
     );
   }
 
@@ -10853,6 +10875,14 @@
       pokeAudio();
       beginWeekUpload(btn.getAttribute("data-upload-subject") || getSubject());
     });
+  });
+
+  $("btn-parent-upload-week")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    pokeAudio();
+    const subject = $("parent-upload-subject")?.value || "arabic";
+    if ($("parent-upload-subject")) $("parent-upload-subject").value = subject;
+    beginWeekUpload(subject);
   });
 
   $("week-upload-input")?.addEventListener("change", async () => {
